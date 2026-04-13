@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kadence Logo Downloader</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f5f5f7;
+      color: #0D1013;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: #0D1013;
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header svg {
+      height: 32px;
+      width: auto;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 24px;
+      gap: 40px;
+    }
+
+    .hero {
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #0D1013;
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      font-size: 1rem;
+      color: #555;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 960px;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.07);
+      overflow: hidden;
+    }
+
+    /* ── Step bar ─────────────────────────────────────────────────────────── */
+    .step-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 18px 32px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .step-pill {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 14px 7px 8px;
+      border-radius: 100px;
+      border: none;
+      background: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #bbb;
+      cursor: default;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .step-pill.active {
+      color: #EE1881;
+      background: rgba(238,24,129,0.07);
+    }
+
+    .step-pill.done {
+      color: #0D1013;
+      cursor: pointer;
+    }
+
+    .step-pill.done:hover { background: #f5f5f5; }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: #e8e8e8;
+      color: #888;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .step-pill.active .step-num {
+      background: #EE1881;
+      color: #fff;
+    }
+
+    .step-pill.done .step-num {
+      background: #0D1013;
+      color: #fff;
+    }
+
+    .step-arrow {
+      color: #ddd;
+      font-size: 1.1rem;
+      line-height: 1;
+      user-select: none;
+    }
+
+    /* ── Step panels ──────────────────────────────────────────────────────── */
+    .step-panel { display: none; }
+    .step-panel.active { display: block; }
+
+    #step3.active {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /* ── Step 1: Asset picker ─────────────────────────────────────────────── */
+    #step1.active {
+      padding: 48px 40px 56px;
+    }
+
+    .asset-picker {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .asset-card {
+      border: 2px solid #ebebeb;
+      border-radius: 14px;
+      overflow: hidden;
+      background: none;
+      cursor: pointer;
+      padding: 0;
+      text-align: left;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .asset-card:hover {
+      border-color: #EE1881;
+      box-shadow: 0 4px 20px rgba(238,24,129,0.13);
+    }
+
+    .asset-card-visual {
+      width: 100%;
+      padding: 36px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .asset-card-visual svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .asset-card-label {
+      padding: 14px 18px 18px;
+      border-top: 1px solid #ebebeb;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .asset-card-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #0D1013;
+    }
+
+    .asset-card-desc {
+      font-size: 0.8rem;
+      color: #888;
+    }
+
+    /* ── Step 2: Controls ─────────────────────────────────────────────────── */
+    .controls {
+      padding: 40px;
+      border-right: 1px solid #f0f0f0;
+    }
+
+    .variants.icon-variants {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .icon-variants .variant-preview {
+      padding: 0;
+    }
+
+    .preview-col {
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      align-self: start;
+      position: sticky;
+      top: 24px;
+    }
+
+    .preview-area {
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: hidden;
+      width: 100%;
+      background-color: #f5f5f7;
+      background-image: none;
+      transition: background 0.2s;
+    }
+
+    .preview-area.transparent {
+      background-color: transparent;
+      background-image: repeating-conic-gradient(#ccc 0% 25%, #f5f5f7 0% 50%);
+      background-size: 20px 20px;
+    }
+
+    .preview-area.icon-mode {
+      background-color: #f5f5f7;
+      background-image: none;
+      border: 4px solid #e0e0e0;
+      padding: 0;
+    }
+
+    #preview svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #888;
+      margin-bottom: 12px;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+
+    .preset-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1.5px solid #e0e0e0;
+      background: transparent;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: #0D1013;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+
+    .preset-btn:hover {
+      border-color: #EE1881;
+      color: #EE1881;
+    }
+
+    .preset-btn.active {
+      border-color: #EE1881;
+      background: #EE1881;
+      color: #fff;
+    }
+
+    .size-inputs {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .input-group {
+      flex: 1;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1.5px solid #e0e0e0;
+      font-size: 1rem;
+      color: #0D1013;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .input-group input:focus {
+      border-color: #EE1881;
+    }
+
+    .lock-btn {
+      background: none;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 8px;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-top: 22px;
+      flex-shrink: 0;
+      transition: border-color 0.15s, background 0.15s;
+      color: #888;
+    }
+
+    .lock-btn.locked {
+      border-color: #EE1881;
+      background: #fff0f6;
+      color: #EE1881;
+    }
+
+    .lock-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+
+    .variants {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .variant-btn {
+      border: 2px solid #e8e8e8;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      padding: 0;
+      background: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      text-align: left;
+    }
+
+    .variant-btn:hover { border-color: #EE1881; }
+
+    .variant-btn.active {
+      border-color: #EE1881;
+      box-shadow: 0 0 0 3px rgba(238, 24, 129, 0.18);
+    }
+
+    .variant-preview {
+      width: 100%;
+      padding: 14px 16px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .variant-preview svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .variant-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #555;
+      padding: 6px 10px 8px;
+      background: #fff;
+      border-top: 1px solid #e8e8e8;
+      display: block;
+    }
+
+    .bg-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .bg-row label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    .swatch-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.15s;
+      flex-shrink: 0;
+      outline: none;
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .swatch-btn:hover { transform: scale(1.12); }
+
+    .swatch-btn.active {
+      box-shadow: 0 0 0 2px #fff, 0 0 0 4px #EE1881;
+    }
+
+    .swatch-btn.unavailable {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .swatch-btn.unavailable:hover { transform: none; }
+
+    .swatch-btn.unavailable::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 140%;
+      height: 2.5px;
+      background: #fff;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.45);
+      border-radius: 2px;
+      transform: translate(-50%, -50%) rotate(-45deg);
+      pointer-events: none;
+    }
+
+    .swatch-white {
+      background: #ffffff;
+      box-shadow: inset 0 0 0 1.5px #ddd;
+    }
+
+    .swatch-white.active {
+      box-shadow: inset 0 0 0 1.5px #ddd, 0 0 0 2px #fff, 0 0 0 4px #EE1881;
+    }
+
+    .swatch-pink { background: #EE1881; }
+    .swatch-black { background: #0D1013; }
+
+    .swatch-transparent {
+      background-image: repeating-conic-gradient(#ccc 0% 25%, #fff 0% 50%);
+      background-size: 10px 10px;
+    }
+
+
+    .actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 13px 20px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: #EE1881;
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #0D1013;
+      color: #fff;
+    }
+
+    .btn:hover { opacity: 0.88; }
+
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .corner-btn {
+      padding: 7px 16px;
+      border-radius: 100px;
+      border: 1.5px solid #e0e0e0;
+      background: transparent;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: #0D1013;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+
+    .corner-btn:hover:not(.active) {
+      border-color: #EE1881;
+      color: #EE1881;
+    }
+
+    .corner-btn.active {
+      border-color: #EE1881;
+      background: #EE1881;
+      color: #fff;
+    }
+
+    /* ── Step 2 ───────────────────────────────────────────────────────────── */
+    #step2.active { padding: 48px 40px 56px; }
+
+    .step2-header { margin-bottom: 28px; }
+    .step2-header h2 { font-size: 1.15rem; font-weight: 700; color: #0D1013; margin-bottom: 4px; }
+    .step2-header p  { font-size: 0.88rem; color: #888; }
+
+    /* ── Format hint ──────────────────────────────────────────────────────── */
+    .format-hint-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .format-hint-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #aaa;
+      white-space: nowrap;
+    }
+
+    .format-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .format-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 100px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #f0f0f0;
+      color: #666;
+      letter-spacing: 0.04em;
+    }
+
+    .format-tag.primary {
+      background: rgba(238,24,129,0.1);
+      color: #EE1881;
+    }
+
+    /* ── Print output options ─────────────────────────────────────────────── */
+    .option-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .option-row label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      min-width: 96px;
+    }
+
+    .print-note {
+      font-size: 0.75rem;
+      color: #888;
+      line-height: 1.55;
+      padding: 10px 14px;
+      background: #f9f9f9;
+      border-radius: 8px;
+      border-left: 3px solid #e8e8e8;
+      margin-top: 4px;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #f0f0f0;
+      margin: 28px 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 0.82rem;
+      color: #aaa;
+    }
+
+    canvas { display: none; }
+
+    /* ── Business Card ────────────────────────────────────────────────────── */
+    #view-business-card { padding: 60px 24px; gap: 40px; }
+
+    .bc-layout {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 40px;
+      width: 100%;
+      max-width: 860px;
+      align-items: start;
+    }
+
+    .bc-form-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 36px;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.07);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .bc-form-card h2 { font-size: 1.1rem; font-weight: 700; color: #0D1013; }
+
+    .bc-cards-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: sticky;
+      top: 24px;
+    }
+
+    .bc-card-wrap { display: flex; flex-direction: column; gap: 7px; }
+
+    .bc-card-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #888;
+    }
+
+    .bc-card {
+      width: 280px;
+      height: 419px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 6px 28px rgba(0,0,0,0.15);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .bc-card img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Text overlay on front card */
+    .bc-text-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+    }
+
+    .bc-info-name {
+      position: absolute;
+      top: 241px;
+      left: 28px;
+      right: 20px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #0D1013;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .bc-info-title {
+      position: absolute;
+      top: 261px;
+      left: 28px;
+      right: 20px;
+      font-size: 6px;
+      font-weight: 400;
+      color: #444;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .bc-info-email {
+      position: absolute;
+      top: 326px;
+      left: 28px;
+      right: 20px;
+      font-size: 7px;
+      font-weight: 400;
+      color: #111;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1;
+    }
+
+    .bc-info-phone {
+      position: absolute;
+      top: 341px;
+      left: 28px;
+      right: 20px;
+      font-size: 7px;
+      font-weight: 400;
+      color: #111;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1;
+    }
+
+    .bc-info-website {
+      position: absolute;
+      top: 358px;
+      left: 28px;
+      font-size: 7px;
+      font-weight: 400;
+      color: #111;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1;
+    }
+
+    /* ── Homepage ─────────────────────────────────────────────────────────── */
+    #view-home {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 48px;
+      padding: 60px 24px;
+    }
+
+    .home-buttons {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .home-btn {
+      padding: 20px 40px;
+      border-radius: 14px;
+      border: 2px solid #e0e0e0;
+      background: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #0D1013;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+
+    .home-btn:hover {
+      border-color: #EE1881;
+      box-shadow: 0 4px 20px rgba(238,24,129,0.13);
+    }
+
+    .home-btn:active { transform: scale(0.98); }
+
+    /* ── Back button ──────────────────────────────────────────────────────── */
+    .back-btn {
+      align-self: flex-start;
+      padding: 7px 16px;
+      border-radius: 100px;
+      border: 1.5px solid #e0e0e0;
+      background: transparent;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: #0D1013;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .back-btn:hover { border-color: #EE1881; color: #EE1881; }
+  </style>
+</head>
+<body>
+
+<header>
+  <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="120" height="120" rx="24" fill="#EE1881"/>
+    <path d="M13.9347 50.7566C13.9347 48.0528 16.0505 45.8613 18.6606 45.8613H26.931C29.5411 45.8613 31.657 48.0528 31.657 50.7566C31.657 53.46 29.5411 55.6515 26.931 55.6515H18.6606C16.0505 55.6515 13.9347 53.46 13.9347 50.7566Z" fill="white"/>
+    <path d="M13.9347 82.5744C13.9347 79.871 16.0505 77.6792 18.6606 77.6792H39.9272C42.5372 77.6792 44.6533 79.871 44.6533 82.5744C44.6533 85.2779 42.5372 87.4693 39.9272 87.4693H18.6606C16.0505 87.4693 13.9347 85.2779 13.9347 82.5744Z" fill="white"/>
+    <path d="M34.02 50.7566C34.02 48.0528 36.1361 45.8613 38.7461 45.8613H55.2869C57.8969 45.8613 60.0127 48.0528 60.0127 50.7566C60.0127 53.46 57.8969 55.6515 55.2869 55.6515H38.7461C36.1361 55.6515 34.02 53.46 34.02 50.7566Z" fill="white"/>
+    <path d="M34.02 66.6652C34.02 63.9618 36.1361 61.7703 38.7461 61.7703H55.2869C57.8969 61.7703 60.0127 63.9618 60.0127 66.6652C60.0127 69.3686 57.8969 71.5604 55.2869 71.5604H38.7461C36.1361 71.5604 34.02 69.3686 34.02 66.6652Z" fill="white"/>
+    <path d="M47.0171 82.5744C47.0171 79.871 49.1332 77.6792 51.7432 77.6792H55.2877C57.8977 77.6792 60.0135 79.871 60.0135 82.5744C60.0135 85.2779 57.8977 87.4693 55.2877 87.4693H51.7432C49.1332 87.4693 47.0171 85.2779 47.0171 82.5744Z" fill="white"/>
+    <path d="M74.191 35.4594C74.191 33.7699 72.8685 32.4 71.2373 32.4H65.3298C63.6986 32.4 62.376 33.7699 62.376 35.4594V84.4097C62.376 86.0996 63.6986 87.4692 65.3298 87.4692H71.2373C72.8685 87.4692 74.191 86.0996 74.191 84.4097V62.707L89.9631 86.1587C90.5157 86.9799 91.4206 87.4692 92.3868 87.4692H99.5854C101.972 87.4692 103.373 84.6895 102.009 82.6611L86.42 59.4817L101.397 37.208C102.761 35.1796 101.36 32.4 98.9735 32.4H91.7743C90.8081 32.4 89.9028 32.8896 89.3506 33.7108L74.191 56.2557V35.4594Z" fill="white"/>
+  </svg>
+</header>
+
+<!-- ── Home view ─────────────────────────────────────────────────── -->
+<main id="view-home">
+  <div class="hero">
+    <h1>Kadence</h1>
+    <p>Internal tools</p>
+  </div>
+  <div class="home-buttons">
+    <button class="home-btn" onclick="showView('brand-assets')">Brand Assets</button>
+    <button class="home-btn" onclick="showView('business-card')">Business Card</button>
+  </div>
+</main>
+
+<!-- ── Brand Assets view ──────────────────────────────────────────── -->
+<main id="view-brand-assets" style="display:none">
+  <button class="back-btn" onclick="showView('home')">← Back</button>
+  <div class="hero">
+    <h1>Brand Assets</h1>
+    <p>Download the Kadence logo and app icon in any size.</p>
+  </div>
+
+  <div class="card">
+
+    <!-- Step bar -->
+    <div class="step-bar">
+      <button class="step-pill active" id="pill1">
+        <span class="step-num">1</span>Choose asset
+      </button>
+      <span class="step-arrow">›</span>
+      <button class="step-pill" id="pill2">
+        <span class="step-num">2</span>Print or digital
+      </button>
+      <span class="step-arrow">›</span>
+      <button class="step-pill" id="pill3">
+        <span class="step-num">3</span>Customise &amp; download
+      </button>
+    </div>
+
+    <!-- Step 1: asset picker (filled by JS) -->
+    <div class="step-panel active" id="step1"></div>
+
+    <!-- Step 2: print or digital (filled by JS) -->
+    <div class="step-panel" id="step2"></div>
+
+    <!-- Step 3: controls + preview -->
+    <div class="step-panel" id="step3">
+      <div class="controls" id="controls"></div>
+      <div class="preview-col">
+        <div class="preview-area">
+          <div id="preview"></div>
+        </div>
+        <div class="format-hint-row">
+          <span class="format-hint-label">Recommended</span>
+          <div class="format-tags" id="formatHint"></div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="downloadSvg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download SVG
+          </button>
+          <button class="btn btn-secondary" id="downloadPng">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download PNG
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ── Business Card view ────────────────────────────────────────── -->
+<main id="view-business-card" style="display:none">
+  <button class="back-btn" onclick="showView('home')">← Back</button>
+  <div class="hero">
+    <h1>Business Card</h1>
+    <p>Fill in your details to preview your card.</p>
+  </div>
+
+  <div class="bc-layout">
+
+    <!-- Form -->
+    <div class="bc-form-card">
+      <h2>Your details</h2>
+
+      <div class="input-group">
+        <label>Name</label>
+        <input type="text" id="bc-name" placeholder="John Smith" oninput="updateCard()">
+      </div>
+      <div class="input-group">
+        <label>Job Position</label>
+        <input type="text" id="bc-title" placeholder="Job Title" oninput="updateCard()">
+      </div>
+      <div class="input-group">
+        <label>Email</label>
+        <input type="email" id="bc-email" placeholder="email@kadence.co" oninput="updateCard()">
+      </div>
+      <div class="input-group">
+        <label>Phone</label>
+        <input type="tel" id="bc-phone" placeholder="+44 0000 000 000" oninput="updateCard()">
+      </div>
+    </div>
+
+    <!-- Card previews -->
+    <div class="bc-cards-col">
+
+      <!-- Front -->
+      <div class="bc-card-wrap">
+        <span class="bc-card-label">Front</span>
+        <div class="bc-card">
+          <img src="front.svg" alt="Business card front">
+          <div class="bc-text-overlay">
+            <div class="bc-info-name" id="bc-preview-name">John Smith</div>
+            <div class="bc-info-title" id="bc-preview-title">Job Title</div>
+            <div class="bc-info-email" id="bc-preview-email">email@kadence.co</div>
+            <div class="bc-info-phone" id="bc-preview-phone">+44 0000 000 000</div>
+            <div class="bc-info-website">kadence.co</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Back -->
+      <div class="bc-card-wrap">
+        <span class="bc-card-label">Back</span>
+        <div class="bc-card">
+          <img src="back.svg" alt="Business card back">
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<footer>Kadence Brand Assets &mdash; Internal Use Only</footer>
+
+<canvas id="canvas"></canvas>
+
+<script>
+  function updateCard() {
+    const get = id => document.getElementById(id);
+    get('bc-preview-name').textContent  = get('bc-name').value  || 'John Smith';
+    get('bc-preview-title').textContent = get('bc-title').value || 'Job Title';
+    get('bc-preview-email').textContent = get('bc-email').value || 'email@kadence.co';
+    get('bc-preview-phone').textContent = get('bc-phone').value || '+44 0000 000 000';
+  }
+
+  function showView(name) {
+    document.querySelectorAll('main[id^="view-"]').forEach(el => el.style.display = 'none');
+    const target = document.getElementById('view-' + name);
+    target.style.display = name === 'home' ? 'flex' : 'flex';
+    target.style.flexDirection = 'column';
+    target.style.alignItems = 'center';
+    target.style.flex = '1';
+    if (name !== 'home') {
+      target.style.padding = '60px 24px';
+      target.style.gap = '40px';
+    }
+  }
+
+  // ── Dimensions ──────────────────────────────────────────────────────────────
+  const LOGO_W0 = 482, LOGO_H0 = 120, LOGO_ASPECT = LOGO_W0 / LOGO_H0;
+  const ICON_SIZE0 = 513;
+
+  // ── Logo path data ──────────────────────────────────────────────────────────
+  const ICON_BG_D = "M95.7569 0H23.7569C10.5021 0 -0.243092 10.7452 -0.243092 24V96C-0.243092 109.255 10.5021 120 23.7569 120H95.7569C109.012 120 119.757 109.255 119.757 96V24C119.757 10.7452 109.012 0 95.7569 0Z";
+  const ICON_K_DS = [
+    "M13.9347 50.7566C13.9347 48.0528 16.0505 45.8613 18.6606 45.8613H26.931C29.5411 45.8613 31.657 48.0528 31.657 50.7566C31.657 53.46 29.5411 55.6515 26.931 55.6515H18.6606C16.0505 55.6515 13.9347 53.46 13.9347 50.7566Z",
+    "M13.9347 82.5744C13.9347 79.871 16.0505 77.6792 18.6606 77.6792H39.9272C42.5372 77.6792 44.6533 79.871 44.6533 82.5744C44.6533 85.2779 42.5372 87.4693 39.9272 87.4693H18.6606C16.0505 87.4693 13.9347 85.2779 13.9347 82.5744Z",
+    "M34.02 50.7566C34.02 48.0528 36.1361 45.8613 38.7461 45.8613H55.2869C57.8969 45.8613 60.0127 48.0528 60.0127 50.7566C60.0127 53.46 57.8969 55.6515 55.2869 55.6515H38.7461C36.1361 55.6515 34.02 53.46 34.02 50.7566Z",
+    "M34.02 66.6652C34.02 63.9618 36.1361 61.7703 38.7461 61.7703H55.2869C57.8969 61.7703 60.0127 63.9618 60.0127 66.6652C60.0127 69.3686 57.8969 71.5604 55.2869 71.5604H38.7461C36.1361 71.5604 34.02 69.3686 34.02 66.6652Z",
+    "M47.0171 82.5744C47.0171 79.871 49.1332 77.6792 51.7432 77.6792H55.2877C57.8977 77.6792 60.0135 79.871 60.0135 82.5744C60.0135 85.2779 57.8977 87.4693 55.2877 87.4693H51.7432C49.1332 87.4693 47.0171 85.2779 47.0171 82.5744Z",
+    "M74.191 35.4594C74.191 33.7699 72.8685 32.4 71.2373 32.4H65.3298C63.6986 32.4 62.376 33.7699 62.376 35.4594V84.4097C62.376 86.0996 63.6986 87.4692 65.3298 87.4692H71.2373C72.8685 87.4692 74.191 86.0996 74.191 84.4097V62.707L89.9631 86.1587C90.5157 86.9799 91.4206 87.4692 92.3868 87.4692H99.5854C101.972 87.4692 103.373 84.6895 102.009 82.6611L86.42 59.4817L101.397 37.208C102.761 35.1796 101.36 32.4 98.9735 32.4H91.7743C90.8081 32.4 89.9028 32.8896 89.3506 33.7108L74.191 56.2557V35.4594Z"
+  ];
+  const WORDMARK_D = "M148.919 24V87.3102H158.141V67.6187L165.364 59.0247L185.122 87.3102H196.224L171.482 52.5021L196.134 24H184.525L158.888 54.2331H158.141V24H148.919ZM207.794 86.6919C210.142 87.805 212.768 88.3612 215.673 88.3612C218.2 88.3612 220.369 87.9801 222.18 87.2175C223.99 86.455 225.472 85.4967 226.626 84.3424C227.78 83.1885 228.647 82.0136 229.223 80.8185H229.581V87.3102H238.296V55.7788C238.296 52.3167 237.719 49.5034 236.565 47.3394C235.411 45.1551 233.929 43.4755 232.118 42.3006C230.327 41.1257 228.397 40.3223 226.329 39.8894C224.279 39.4358 222.339 39.2092 220.508 39.2092C217.743 39.2092 215.106 39.6216 212.599 40.4459C210.092 41.2497 207.874 42.5478 205.944 44.341C204.034 46.1133 202.581 48.4421 201.587 51.3272L209.973 53.3058C210.629 51.6365 211.813 50.1217 213.524 48.7614C215.255 47.3806 217.623 46.6901 220.628 46.6901C223.513 46.6901 225.682 47.4321 227.134 48.9159C228.607 50.3998 229.343 52.4918 229.343 55.1914V55.4077C229.343 56.5208 228.955 57.3245 228.179 57.8189C227.402 58.3137 226.159 58.6742 224.448 58.9011L217.763 59.7048C215.594 59.9726 213.465 60.364 211.376 60.8794C209.287 61.3947 207.396 62.1573 205.705 63.167C204.014 64.1768 202.671 65.5474 201.676 67.2784C200.681 69.0095 200.184 71.2148 200.184 73.8938C200.184 77.0058 200.86 79.6333 202.213 81.7767C203.586 83.9201 205.447 85.5585 207.794 86.6919ZM223.941 79.4273C222.189 80.437 220.081 80.9421 217.614 80.9421C215.086 80.9421 213.007 80.3649 211.376 79.211C209.744 78.0361 208.928 76.305 208.928 74.0174C208.928 72.3687 209.346 71.0499 210.182 70.0605C211.037 69.0507 212.172 68.2779 213.584 67.7423C215.017 67.2063 216.599 66.8249 218.329 66.5983C219.066 66.4953 219.981 66.3717 221.075 66.2275C222.17 66.0627 223.294 65.8872 224.448 65.7019C225.602 65.4958 226.626 65.259 227.522 64.9908C228.437 64.7024 229.054 64.3931 229.372 64.0635V70.1844C229.372 72.0597 228.904 73.8217 227.97 75.4704C227.054 77.0985 225.712 78.4175 223.941 79.4273ZM255.754 85.3007C258.658 87.2587 261.961 88.2376 265.662 88.2376C268.447 88.2376 270.716 87.7531 272.466 86.7846C274.218 85.816 275.59 84.6827 276.585 83.3842C277.6 82.0857 278.376 80.9318 278.913 79.922H279.66V87.3102H288.374V24H279.45V47.5251H278.913C278.376 46.5356 277.62 45.392 276.645 44.0935C275.69 42.7953 274.337 41.6616 272.587 40.6931C270.855 39.704 268.567 39.2092 265.722 39.2092C262.041 39.2092 258.748 40.1778 255.843 42.1152C252.938 44.0523 250.65 46.845 248.978 50.4925C247.327 54.1404 246.501 58.53 246.501 63.6618C246.501 68.7932 247.317 73.193 248.949 76.8616C250.6 80.5091 252.869 83.3224 255.754 85.3007ZM274.138 78.2527C272.367 79.6539 270.199 80.3546 267.632 80.3546C264.986 80.3546 262.757 79.623 260.947 78.16C259.156 76.6762 257.803 74.6666 256.888 72.1318C255.972 69.597 255.515 66.7425 255.515 63.5687C255.515 60.4361 255.962 57.6232 256.857 55.1296C257.773 52.636 259.126 50.668 260.916 49.2253C262.708 47.7826 264.946 47.0613 267.632 47.0613C270.238 47.0613 272.427 47.7517 274.197 49.1326C275.969 50.5131 277.312 52.4403 278.227 54.9133C279.142 57.3863 279.6 60.2713 279.6 63.5687C279.6 66.9076 279.132 69.8339 278.197 72.3481C277.282 74.8623 275.929 76.8307 274.138 78.2527ZM355.998 87.3102V59.1174C355.998 56.6032 356.456 54.4597 357.371 52.6875C358.309 50.8946 359.572 49.5343 361.163 48.6069C362.774 47.6796 364.613 47.2158 366.685 47.2158C369.708 47.2158 372.085 48.1946 373.818 50.1526C375.549 52.0897 376.414 54.779 376.414 58.221V87.3102H385.337V57.1079C385.337 53.1925 384.691 49.9051 383.398 47.2467C382.105 44.5882 380.282 42.589 377.935 41.2496C375.588 39.8894 372.85 39.2092 369.728 39.2092C366.287 39.2092 363.43 39.9718 361.163 41.4969C358.915 43.0219 357.261 45.0414 356.207 47.556H355.64V39.8276H347.075V87.3102H355.998ZM403.472 85.1462C406.677 87.2278 410.496 88.2685 414.934 88.2685C418.554 88.2685 421.709 87.578 424.394 86.1975C427.103 84.8166 429.26 82.9207 430.871 80.5091C432.482 78.0979 433.447 75.3571 433.765 72.2863H425.081C424.703 73.9968 424.036 75.4601 423.082 76.6762C422.147 77.8919 420.984 78.8295 419.591 79.4891C418.216 80.128 416.684 80.4473 414.994 80.4473C412.468 80.4473 410.267 79.7572 408.398 78.3763C406.548 76.9955 405.116 75.0481 404.102 72.5335C403.084 70.0193 402.577 67.0312 402.577 63.5687C402.577 60.1889 403.097 57.2627 404.128 54.7897C405.166 52.2961 406.608 50.3792 408.457 49.0395C410.327 47.6796 412.508 46.9995 414.994 46.9995C417.838 46.9995 420.108 47.8032 421.799 49.4107C423.509 51.0182 424.603 52.9347 425.081 55.1605H433.765C433.447 51.9661 432.443 49.1738 430.752 46.7832C429.081 44.3925 426.88 42.5375 424.156 41.2188C421.431 39.8791 418.325 39.2092 414.845 39.2092C410.526 39.2092 406.777 40.2502 403.591 42.3315C400.409 44.4131 397.943 47.3085 396.193 51.0182C394.439 54.7069 393.564 58.9629 393.564 63.7854C393.564 68.546 394.419 72.7707 396.13 76.4595C397.844 80.1486 400.29 83.0443 403.472 85.1462ZM449.716 85.2698C452.981 87.269 456.869 88.2685 461.387 88.2685C464.728 88.2685 467.705 87.7428 470.31 86.6919C472.935 85.6203 475.116 84.1261 476.847 82.2097C478.597 80.2722 479.81 78.0155 480.486 75.4395L472.04 73.8629C471.503 75.3468 470.728 76.5938 469.713 77.6035C468.699 78.6132 467.496 79.3758 466.1 79.8911C464.708 80.3855 463.167 80.6331 461.476 80.6331C458.867 80.6331 456.59 80.0559 454.641 78.9016C452.692 77.7271 451.167 76.0269 450.074 73.8011C449.076 71.7287 448.539 69.2454 448.469 66.3511H481.053V63.0743C481.053 58.7669 480.496 55.109 479.382 52.1C478.269 49.0704 476.747 46.6077 474.815 44.7118C472.885 42.8159 470.708 41.4247 468.281 40.5386C465.852 39.6525 463.346 39.2092 460.76 39.2092C456.501 39.2092 452.782 40.2502 449.596 42.3315C446.434 44.4131 443.968 47.3088 442.194 51.0182C440.444 54.7275 439.569 59.0144 439.569 63.8781C439.569 68.8035 440.444 73.1003 442.194 76.7689C443.968 80.4164 446.474 83.2503 449.716 85.2698ZM448.486 59.4264C448.592 57.3853 449.082 55.4791 449.954 53.7075C450.969 51.6674 452.404 50.0187 454.253 48.7614C456.123 47.4839 458.311 46.845 460.82 46.845C463.127 46.845 465.136 47.3909 466.849 48.4833C468.58 49.5755 469.922 51.0697 470.877 52.9656C471.831 54.8412 472.309 56.9946 472.309 59.4264H448.486ZM307.519 85.2701C310.782 87.269 314.672 88.2685 319.188 88.2685C322.53 88.2685 325.505 87.7432 328.112 86.6919C330.737 85.6203 332.918 84.1261 334.648 82.2097C336.399 80.2722 337.612 78.0158 338.288 75.4395L329.843 73.8632C329.306 75.3468 328.53 76.5938 327.515 77.6035C326.5 78.6132 325.297 79.3758 323.904 79.8911C322.511 80.3855 320.969 80.6331 319.278 80.6331C316.671 80.6331 314.393 80.0559 312.443 78.902C310.493 77.7271 308.971 76.0269 307.877 73.8011C306.876 71.7287 306.342 69.2454 306.273 66.3511H338.855V63.0743C338.855 58.7672 338.298 55.109 337.184 52.1004C336.07 49.0708 334.549 46.6081 332.62 44.7118C330.687 42.8159 328.509 41.4247 326.082 40.5386C323.655 39.6525 321.148 39.2092 318.562 39.2092C314.303 39.2092 310.583 40.2502 307.399 42.3315C304.236 44.4131 301.769 47.3088 299.998 51.0182C298.247 54.7279 297.371 59.0144 297.371 63.8781C297.371 68.8035 298.247 73.1003 299.998 76.7689C301.769 80.4168 304.276 83.2503 307.519 85.2701ZM328.679 52.9659C329.634 54.8415 330.111 56.9949 330.111 59.4268H306.287C306.395 57.3856 306.885 55.4794 307.757 53.7078C308.772 51.6678 310.204 50.0191 312.055 48.7618C313.925 47.4842 316.114 46.8453 318.621 46.8453C320.929 46.8453 322.938 47.3915 324.649 48.4837C326.38 49.5758 327.724 51.07 328.679 52.9659Z";
+
+  // ── App Icon path data ──────────────────────────────────────────────────────
+  const AI_K_DS = [
+    "M69 218.04C69 206.84 77.9606 197.762 89.014 197.762H124.038C135.092 197.762 144.053 206.84 144.053 218.04C144.053 229.239 135.092 238.317 124.038 238.317H89.014C77.9606 238.317 69 229.239 69 218.04Z",
+    "M69 349.842C69 338.643 77.9606 329.564 89.014 329.564H179.076C190.129 329.564 199.091 338.643 199.091 349.842C199.091 361.041 190.129 370.119 179.076 370.119H89.014C77.9606 370.119 69 361.041 69 349.842Z",
+    "M154.058 218.04C154.058 206.84 163.02 197.762 174.073 197.762H244.121C255.175 197.762 264.135 206.84 264.135 218.04C264.135 229.239 255.175 238.317 244.121 238.317H174.073C163.02 238.317 154.058 229.239 154.058 218.04Z",
+    "M154.058 283.941C154.058 272.742 163.02 263.664 174.073 263.664H244.121C255.175 263.664 264.135 272.742 264.135 283.941C264.135 295.139 255.175 304.219 244.121 304.219H174.073C163.02 304.219 154.058 295.139 154.058 283.941Z",
+    "M209.097 349.842C209.097 338.643 218.059 329.564 229.112 329.564H244.122C255.175 329.564 264.135 338.643 264.135 349.842C264.135 361.041 255.175 370.119 244.122 370.119H229.112C218.059 370.119 209.097 361.041 209.097 349.842Z",
+    "M324.178 154.673C324.178 147.674 318.577 142 311.669 142H286.651C279.744 142 274.143 147.674 274.143 154.673V357.445C274.143 364.445 279.744 370.119 286.651 370.119H311.669C318.577 370.119 324.178 364.445 324.178 357.445V267.544L390.971 364.69C393.311 368.092 397.144 370.119 401.235 370.119H431.721C441.828 370.119 447.763 358.604 441.985 350.202L375.967 254.183L439.394 161.917C445.17 153.514 439.236 142 429.129 142H398.641C394.549 142 390.716 144.028 388.377 147.43L324.178 240.82V154.673Z"
+  ];
+
+  // ── Square Brand path data ───────────────────────────────────────────────────
+  const SQ_SIZE0 = 1080;
+  const SQ_K_DS = [
+    "M210 316.824C210 278.811 240.307 248 277.693 248H396.155C433.54 248 463.848 278.811 463.848 316.824C463.848 354.833 433.54 385.644 396.155 385.644H277.693C240.307 385.644 210 354.833 210 316.824Z",
+    "M210 764.162C210 726.154 240.307 695.338 277.693 695.338H582.308C619.692 695.338 650.003 726.154 650.003 764.162C650.003 802.171 619.692 832.982 582.308 832.982H277.693C240.307 832.982 210 802.171 210 764.162Z",
+    "M497.691 316.824C497.691 278.811 528.001 248 565.386 248H802.31C839.694 248 870 278.811 870 316.824C870 354.833 839.694 385.644 802.31 385.644H565.386C528.001 385.644 497.691 354.833 497.691 316.824Z",
+    "M497.691 540.491C497.691 502.482 528.001 471.671 565.386 471.671H802.31C839.694 471.671 870 502.482 870 540.491C870 578.499 839.694 609.315 802.31 609.315H565.386C528.001 609.315 497.691 578.499 497.691 540.491Z",
+    "M683.845 764.162C683.845 726.154 714.155 695.338 751.54 695.338H802.309C839.694 695.338 869.999 726.154 869.999 764.162C869.999 802.171 839.694 832.982 802.309 832.982H751.54C714.155 832.982 683.845 802.171 683.845 764.162Z",
+  ];
+
+  // ── Variants ─────────────────────────────────────────────────────────────────
+  const LOGO_VARIANTS = [
+    { label: 'Pink · Black wordmark', icon: '#EE1881', iconK: '#ffffff', word: '#0D1013', cardBg: '#ffffff' },
+    { label: 'Pink · White wordmark', icon: '#EE1881', iconK: '#ffffff', word: '#ffffff', cardBg: '#0D1013' },
+    { label: 'Black · Knockout',      icon: '#0D1013', iconK: null,      word: '#0D1013', cardBg: '#f0f0f0' },
+    { label: 'White · Knockout',      icon: '#ffffff', iconK: null,      word: '#ffffff', cardBg: '#0D1013' },
+  ];
+  const K_COLOURS = [
+    { label: 'Pink',  kColor: '#EE1881', cardBg: '#f5f5f5' },
+    { label: 'White', kColor: '#ffffff', cardBg: '#1a1a1a' },
+    { label: 'Black', kColor: '#0D1013', cardBg: '#f5f5f5' },
+  ];
+
+  // ── State ─────────────────────────────────────────────────────────────────────
+  let selectedAsset = 'logo';
+  let selectedUsage = 'digital'; // 'digital' | 'print'
+  let selectedLogoVariant = 0, selectedLogoBg = null;
+  let selectedIconKColor = '#EE1881', selectedIconBg = '#ffffff';
+  let iconRounded = false;
+  let selectedSquareKColor = '#EE1881', selectedSquareBg = '#ffffff';
+  let squareSize = SQ_SIZE0;
+  let squareRounded = false;
+  let logoW = LOGO_W0, logoH = LOGO_H0;
+  let iconSize = ICON_SIZE0;
+  let locked = true;
+  let selectedColorspace = 'rgb'; // 'rgb' | 'cmyk'
+  let printResolution = 300;       // dpi
+
+  const preview = document.getElementById('preview');
+  const canvas  = document.getElementById('canvas');
+
+  // ── SVG builders ──────────────────────────────────────────────────────────────
+  function buildLogoSvg(w, h, { bg, icon, iconK, word }, uid) {
+    const bgRect = bg ? `<rect width="${w}" height="${h}" fill="${bg}"/>` : '';
+    const cpId = `cp_${uid}`;
+    let maskDef = '', iconBgMaskAttr = '', iconKPaths = '';
+    if (iconK === null) {
+      const kmId = `km_${uid}`;
+      const blacks = ICON_K_DS.map(d => `<path d="${d}" fill="black"/>`).join('');
+      maskDef = `<mask id="${kmId}" maskUnits="userSpaceOnUse"><rect x="-1" y="-1" width="122" height="122" fill="white"/>${blacks}</mask>`;
+      iconBgMaskAttr = ` mask="url(#${kmId})"`;
+    } else {
+      iconKPaths = ICON_K_DS.map(d => `<path d="${d}" fill="${iconK}"/>`).join('');
+    }
+    return `<svg width="${w}" height="${h}" viewBox="0 0 482 120" fill="none" xmlns="http://www.w3.org/2000/svg">${bgRect}<g clip-path="url(#${cpId})"><path d="${ICON_BG_D}" fill="${icon}"${iconBgMaskAttr}/>${iconKPaths}<path fill-rule="evenodd" clip-rule="evenodd" d="${WORDMARK_D}" fill="${word}"/></g><defs>${maskDef}<clipPath id="${cpId}"><rect width="481.2" height="120" fill="white"/></clipPath></defs></svg>`;
+  }
+
+  function buildAppIconSvg(size, { squareBg, kColor, rounded }, uid) {
+    const cpId = `cp_${uid}`;
+    const rxAttr = rounded ? ' rx="104"' : '';
+    const bgFill = squareBg ? `<rect width="513" height="513" fill="${squareBg}"/>` : '';
+    const kPaths = AI_K_DS.map(d => `<path d="${d}" fill="${kColor}"/>`).join('');
+    return `<svg width="${size}" height="${size}" viewBox="0 0 513 513" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#${cpId})">${bgFill}${kPaths}</g><defs><clipPath id="${cpId}"><rect width="513" height="513"${rxAttr}/></clipPath></defs></svg>`;
+  }
+
+  function buildSquareSvg(size, { squareBg, kColor, rounded }, uid) {
+    const cpId = `cp_${uid}`;
+    const rxAttr = rounded ? ' rx="219"' : '';
+    const bgFill = squareBg ? `<rect width="1080" height="1080" fill="${squareBg}"/>` : '';
+    const kPaths = SQ_K_DS.map(d => `<path d="${d}" fill="${kColor}"/>`).join('');
+    return `<svg width="${size}" height="${size}" viewBox="0 0 1080 1080" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#${cpId})">${bgFill}${kPaths}</g><defs><clipPath id="${cpId}"><rect width="1080" height="1080"${rxAttr}/></clipPath></defs></svg>`;
+  }
+
+  function getCurrentSvg() {
+    if (selectedAsset === 'logo') {
+      return buildLogoSvg(logoW, logoH, { ...LOGO_VARIANTS[selectedLogoVariant], bg: selectedLogoBg }, 'main');
+    } else if (selectedAsset === 'icon') {
+      return buildAppIconSvg(iconSize, { squareBg: selectedIconBg, kColor: selectedIconKColor, rounded: iconRounded }, 'main');
+    } else {
+      return buildSquareSvg(squareSize, { squareBg: selectedSquareBg, kColor: selectedSquareKColor, rounded: squareRounded }, 'main');
+    }
+  }
+
+  // ── Conflict detection ────────────────────────────────────────────────────────
+  function getForbiddenBgs() {
+    if (selectedAsset === 'logo') {
+      const v = LOGO_VARIANTS[selectedLogoVariant];
+      return new Set([v.icon, v.word].filter(Boolean));
+    } else if (selectedAsset === 'icon') {
+      return new Set([selectedIconKColor]);
+    } else {
+      return new Set([selectedSquareKColor]);
+    }
+  }
+
+  // ── Preview ───────────────────────────────────────────────────────────────────
+  function updatePreview() {
+    // Icon/square preview always renders at native size so the frame never jumps
+    if (selectedAsset === 'icon') {
+      preview.innerHTML = buildAppIconSvg(ICON_SIZE0, { squareBg: selectedIconBg, kColor: selectedIconKColor, rounded: iconRounded }, 'main');
+    } else if (selectedAsset === 'square') {
+      preview.innerHTML = buildSquareSvg(SQ_SIZE0, { squareBg: selectedSquareBg, kColor: selectedSquareKColor, rounded: squareRounded }, 'main');
+    } else {
+      preview.innerHTML = getCurrentSvg();
+    }
+    const area = document.querySelector('.preview-area');
+    if (selectedAsset === 'icon' || selectedAsset === 'square') {
+      area.classList.add('icon-mode');
+      area.classList.remove('transparent');
+      const bg = selectedAsset === 'icon' ? selectedIconBg : selectedSquareBg;
+      if (bg === null) {
+        area.style.backgroundImage = 'repeating-conic-gradient(#ccc 0% 25%, #f5f5f7 0% 50%)';
+        area.style.backgroundSize = '20px 20px';
+        area.style.backgroundColor = 'transparent';
+      } else {
+        area.style.backgroundImage = '';
+        area.style.backgroundSize = '';
+        area.style.backgroundColor = bg;
+      }
+    } else {
+      area.classList.remove('icon-mode');
+      area.style.backgroundImage = '';
+      area.style.backgroundSize = '';
+      if (selectedLogoBg === null) {
+        area.classList.add('transparent');
+        area.style.backgroundColor = '';
+      } else {
+        area.classList.remove('transparent');
+        area.style.backgroundColor = selectedLogoBg;
+      }
+    }
+    renderFormatHint();
+  }
+
+  // ── Bg swatches (shared) ──────────────────────────────────────────────────────
+  function renderBgSwatches(currentBg) {
+    const forbidden = getForbiddenBgs();
+    document.querySelectorAll('.bg-row .swatch-btn').forEach(btn => {
+      const color = btn.dataset.bg === 'transparent' ? null : btn.dataset.bg;
+      btn.classList.toggle('active', color === currentBg);
+      btn.classList.toggle('unavailable', color !== null && forbidden.has(color));
+    });
+  }
+
+  function attachBgSwatchListeners(getBg, setBg) {
+    document.querySelectorAll('.bg-row .swatch-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const color = btn.dataset.bg === 'transparent' ? null : btn.dataset.bg;
+        const newBg = (color !== null && getForbiddenBgs().has(color)) ? null : color;
+        setBg(newBg);
+        renderBgSwatches(newBg);
+        updatePreview();
+      });
+    });
+  }
+
+  // ── Format & print helpers ────────────────────────────────────────────────────
+  function mmToPx(mm) { return Math.round(mm * printResolution / 25.4); }
+
+  function renderPrintOptions() {
+    const controls = document.getElementById('controls');
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `
+      <hr class="divider"/>
+      <p class="section-label">Output options</p>
+      <div class="option-row">
+        <label>Colour space</label>
+        <button class="corner-btn${selectedColorspace === 'rgb'  ? ' active' : ''}" data-cs="rgb">RGB</button>
+        <button class="corner-btn${selectedColorspace === 'cmyk' ? ' active' : ''}" data-cs="cmyk">CMYK</button>
+      </div>
+      <div class="option-row">
+        <label>Resolution</label>
+        <button class="corner-btn${printResolution === 150 ? ' active' : ''}" data-dpi="150">150 dpi</button>
+        <button class="corner-btn${printResolution === 300 ? ' active' : ''}" data-dpi="300">300 dpi</button>
+        <button class="corner-btn${printResolution === 600 ? ' active' : ''}" data-dpi="600">600 dpi</button>
+      </div>
+      <p class="print-note">Resolution sets exported PNG dimensions — SVG is always vector.<br>For production CMYK, open the SVG in Illustrator and convert the colour profile.</p>`;
+    controls.appendChild(wrap);
+
+    wrap.querySelectorAll('[data-cs]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedColorspace = btn.dataset.cs;
+        wrap.querySelectorAll('[data-cs]').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    wrap.querySelectorAll('[data-dpi]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        printResolution = parseInt(btn.dataset.dpi);
+        wrap.querySelectorAll('[data-dpi]').forEach(b => b.classList.toggle('active', b === btn));
+        if (selectedAsset === 'logo') { const p = getLogoPresets(); logoW = p[0].w; logoH = p[0].h; }
+        else if (selectedAsset === 'icon') { iconSize = getIconPresets()[0].size; }
+        else { squareSize = getSquarePresets()[0].size; }
+        renderControls();
+        updatePreview();
+      });
+    });
+  }
+
+  function getSuggestedFormats() {
+    if (selectedUsage === 'print') return ['SVG', 'PDF'];
+    const size = selectedAsset === 'logo' ? logoW : selectedAsset === 'icon' ? iconSize : squareSize;
+    return size <= 64 ? ['PNG', 'SVG'] : ['SVG', 'PNG'];
+  }
+
+  function renderFormatHint() {
+    const el = document.getElementById('formatHint');
+    if (!el) return;
+    el.innerHTML = getSuggestedFormats()
+      .map((f, i) => `<span class="format-tag${i === 0 ? ' primary' : ''}">${f}</span>`)
+      .join('');
+  }
+
+  // ── Logo controls ─────────────────────────────────────────────────────────────
+  function renderLogoControls() {
+    const logoPresets = getLogoPresets();
+    document.getElementById('controls').innerHTML = `
+      <p class="section-label">Common sizes</p>
+      <div class="presets" id="presets">
+        ${logoPresets.map(p => `<button class="preset-btn${p.w === logoW && p.h === logoH ? ' active' : ''}" data-w="${p.w}" data-h="${p.h}">${p.label}</button>`).join('')}
+      </div>
+      <p class="section-label">Custom size</p>
+      <div class="size-inputs">
+        <div class="input-group">
+          <label>Width (px)</label>
+          <input type="number" id="widthInput" value="${logoW}" min="1" />
+        </div>
+        <button class="lock-btn ${locked ? 'locked' : ''}" id="lockBtn" title="Lock aspect ratio">
+          <svg id="lockIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            ${locked
+              ? '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'
+              : '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>'}
+          </svg>
+        </button>
+        <div class="input-group">
+          <label>Height (px)</label>
+          <input type="number" id="heightInput" value="${logoH}" min="1" />
+        </div>
+      </div>
+      <p class="section-label">Colour Variant</p>
+      <div class="variants" id="variantsGrid"></div>
+      <div class="bg-row">
+        <label>Background</label>
+        <button class="swatch-btn swatch-transparent" data-bg="transparent" title="Transparent"></button>
+        <button class="swatch-btn swatch-white" data-bg="#ffffff" title="White"></button>
+        <button class="swatch-btn swatch-pink" data-bg="#EE1881" title="Pink"></button>
+        <button class="swatch-btn swatch-black" data-bg="#0D1013" title="Black"></button>
+      </div>`;
+
+    // Variant cards
+    const grid = document.getElementById('variantsGrid');
+    grid.innerHTML = LOGO_VARIANTS.map((v, i) => `
+      <button class="variant-btn${i === selectedLogoVariant ? ' active' : ''}" data-variant="${i}">
+        <div class="variant-preview" style="background:${v.cardBg}">${buildLogoSvg(482, 120, v, 'lv' + i)}</div>
+        <span class="variant-label">${v.label}</span>
+      </button>`).join('');
+    grid.querySelectorAll('.variant-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedLogoVariant = parseInt(btn.dataset.variant);
+        if (selectedLogoBg !== null && getForbiddenBgs().has(selectedLogoBg)) selectedLogoBg = null;
+        grid.querySelectorAll('.variant-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderBgSwatches(selectedLogoBg);
+        updatePreview();
+      });
+    });
+
+    renderBgSwatches(selectedLogoBg);
+    attachBgSwatchListeners(() => selectedLogoBg, v => { selectedLogoBg = v; });
+
+    // Lock button
+    document.getElementById('lockBtn').addEventListener('click', () => {
+      locked = !locked;
+      document.getElementById('lockBtn').classList.toggle('locked', locked);
+      document.getElementById('lockIcon').innerHTML = locked
+        ? '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'
+        : '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>';
+    });
+
+    document.getElementById('widthInput').addEventListener('input', e => {
+      logoW = parseInt(e.target.value) || 1;
+      if (locked) { logoH = Math.round(logoW / LOGO_ASPECT); document.getElementById('heightInput').value = logoH; }
+      document.querySelectorAll('#presets .preset-btn').forEach(b => b.classList.remove('active'));
+      updatePreview();
+    });
+    document.getElementById('heightInput').addEventListener('input', e => {
+      logoH = parseInt(e.target.value) || 1;
+      if (locked) { logoW = Math.round(logoH * LOGO_ASPECT); document.getElementById('widthInput').value = logoW; }
+      document.querySelectorAll('#presets .preset-btn').forEach(b => b.classList.remove('active'));
+      updatePreview();
+    });
+    document.querySelectorAll('#presets .preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#presets .preset-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        logoW = parseInt(btn.dataset.w); logoH = parseInt(btn.dataset.h);
+        document.getElementById('widthInput').value = logoW;
+        document.getElementById('heightInput').value = logoH;
+        updatePreview();
+      });
+    });
+    if (selectedUsage === 'print') renderPrintOptions();
+  }
+
+  // ── Icon controls ─────────────────────────────────────────────────────────────
+  function renderIconControls() {
+    const iconPresets = getIconPresets();
+    document.getElementById('controls').innerHTML = `
+      <p class="section-label">Common sizes</p>
+      <div class="presets" id="presets">
+        ${iconPresets.map(p => `<button class="preset-btn${p.size === iconSize ? ' active' : ''}" data-size="${p.size}">${p.label}</button>`).join('')}
+      </div>
+      <p class="section-label">Custom size</p>
+      <div class="size-inputs">
+        <div class="input-group">
+          <label>Size (px)</label>
+          <input type="number" id="iconSizeInput" value="${iconSize}" min="1" style="max-width:180px" />
+        </div>
+      </div>
+      <p class="section-label">Content colour</p>
+      <div class="variants icon-variants" id="iconKGrid"></div>
+      <div class="bg-row">
+        <label>Background</label>
+        ${selectedUsage === 'digital' ? `<button class="swatch-btn swatch-transparent" data-bg="transparent" title="Transparent"></button>` : ''}
+        <button class="swatch-btn swatch-white" data-bg="#ffffff" title="White"></button>
+        <button class="swatch-btn swatch-pink" data-bg="#EE1881" title="Pink"></button>
+        <button class="swatch-btn swatch-black" data-bg="#0D1013" title="Black"></button>
+      </div>
+      <div class="bg-row">
+        <label>Corners</label>
+        <button class="corner-btn${!iconRounded ? ' active' : ''}" data-rounded="false">Square</button>
+        <button class="corner-btn${iconRounded ? ' active' : ''}" data-rounded="true">Rounded</button>
+      </div>`;
+
+    // K colour cards
+    const grid = document.getElementById('iconKGrid');
+    grid.innerHTML = K_COLOURS.map((k, i) => `
+      <button class="variant-btn${k.kColor === selectedIconKColor ? ' active' : ''}" data-kcolor="${k.kColor}">
+        <div class="variant-preview" style="background:${k.cardBg};aspect-ratio:1/1">${buildAppIconSvg(200, { squareBg: null, kColor: k.kColor, rounded: false }, 'ikv' + i)}</div>
+        <span class="variant-label">${k.label}</span>
+      </button>`).join('');
+    grid.querySelectorAll('.variant-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedIconKColor = btn.dataset.kcolor;
+        if (selectedIconBg !== null && selectedIconBg === selectedIconKColor) selectedIconBg = null;
+        grid.querySelectorAll('.variant-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderBgSwatches(selectedIconBg);
+        updatePreview();
+      });
+    });
+
+    renderBgSwatches(selectedIconBg);
+    attachBgSwatchListeners(() => selectedIconBg, v => { selectedIconBg = v; });
+
+    document.querySelectorAll('[data-rounded]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        iconRounded = btn.dataset.rounded === 'true';
+        document.querySelectorAll('[data-rounded]').forEach(b => b.classList.toggle('active', b === btn));
+        updatePreview();
+      });
+    });
+
+    document.getElementById('iconSizeInput').addEventListener('input', e => {
+      iconSize = parseInt(e.target.value) || 1;
+      document.querySelectorAll('#presets .preset-btn').forEach(b => b.classList.remove('active'));
+      updatePreview();
+    });
+    document.querySelectorAll('#presets .preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#presets .preset-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        iconSize = parseInt(btn.dataset.size);
+        document.getElementById('iconSizeInput').value = iconSize;
+        updatePreview();
+      });
+    });
+    if (selectedUsage === 'print') renderPrintOptions();
+  }
+
+  // ── Square Brand controls ─────────────────────────────────────────────────────
+  function renderSquareControls() {
+    const squarePresets = getSquarePresets();
+    document.getElementById('controls').innerHTML = `
+      <p class="section-label">Common sizes</p>
+      <div class="presets" id="presets">
+        ${squarePresets.map(p => `<button class="preset-btn${p.size === squareSize ? ' active' : ''}" data-size="${p.size}">${p.label}</button>`).join('')}
+      </div>
+      <p class="section-label">Custom size</p>
+      <div class="size-inputs">
+        <div class="input-group">
+          <label>Size (px)</label>
+          <input type="number" id="squareSizeInput" value="${squareSize}" min="1" style="max-width:180px" />
+        </div>
+      </div>
+      <p class="section-label">Content colour</p>
+      <div class="variants icon-variants" id="squareKGrid"></div>
+      <div class="bg-row">
+        <label>Background</label>
+        ${selectedUsage === 'digital' ? `<button class="swatch-btn swatch-transparent" data-bg="transparent" title="Transparent"></button>` : ''}
+        <button class="swatch-btn swatch-white" data-bg="#ffffff" title="White"></button>
+        <button class="swatch-btn swatch-pink" data-bg="#EE1881" title="Pink"></button>
+        <button class="swatch-btn swatch-black" data-bg="#0D1013" title="Black"></button>
+      </div>
+      <div class="bg-row">
+        <label>Corners</label>
+        <button class="corner-btn${!squareRounded ? ' active' : ''}" data-rounded="false">Square</button>
+        <button class="corner-btn${squareRounded ? ' active' : ''}" data-rounded="true">Rounded</button>
+      </div>`;
+
+    // K colour cards
+    const grid = document.getElementById('squareKGrid');
+    grid.innerHTML = K_COLOURS.map((k, i) => `
+      <button class="variant-btn${k.kColor === selectedSquareKColor ? ' active' : ''}" data-kcolor="${k.kColor}">
+        <div class="variant-preview" style="background:${k.cardBg};aspect-ratio:1/1">${buildSquareSvg(200, { squareBg: null, kColor: k.kColor, rounded: false }, 'skv' + i)}</div>
+        <span class="variant-label">${k.label}</span>
+      </button>`).join('');
+    grid.querySelectorAll('.variant-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedSquareKColor = btn.dataset.kcolor;
+        if (selectedSquareBg !== null && selectedSquareBg === selectedSquareKColor) selectedSquareBg = null;
+        grid.querySelectorAll('.variant-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderBgSwatches(selectedSquareBg);
+        updatePreview();
+      });
+    });
+
+    renderBgSwatches(selectedSquareBg);
+    attachBgSwatchListeners(() => selectedSquareBg, v => { selectedSquareBg = v; });
+
+    document.querySelectorAll('[data-rounded]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        squareRounded = btn.dataset.rounded === 'true';
+        document.querySelectorAll('[data-rounded]').forEach(b => b.classList.toggle('active', b === btn));
+        updatePreview();
+      });
+    });
+
+    document.getElementById('squareSizeInput').addEventListener('input', e => {
+      squareSize = parseInt(e.target.value) || 1;
+      document.querySelectorAll('#presets .preset-btn').forEach(b => b.classList.remove('active'));
+      updatePreview();
+    });
+    document.querySelectorAll('#presets .preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#presets .preset-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        squareSize = parseInt(btn.dataset.size);
+        document.getElementById('squareSizeInput').value = squareSize;
+        updatePreview();
+      });
+    });
+    if (selectedUsage === 'print') renderPrintOptions();
+  }
+
+  // ── Presets by usage ──────────────────────────────────────────────────────────
+  function getLogoPresets() {
+    if (selectedUsage === 'digital') {
+      return [
+        { label: 'Web header · 200×50',  w: 200,  h: 50  },
+        { label: 'Original · 482×120',   w: 482,  h: 120 },
+        { label: 'Standard · 960×240',   w: 960,  h: 240 },
+        { label: 'OG image · 1200×300',  w: 1200, h: 300 },
+        { label: 'Retina · 2400×600',    w: 2400, h: 600 },
+      ];
+    }
+    return [
+      { label: 'Small · 50×12mm',     w_mm: 50,  h_mm: 12 },
+      { label: 'Standard · 140×35mm', w_mm: 140, h_mm: 35 },
+      { label: 'Medium · 200×50mm',   w_mm: 200, h_mm: 50 },
+      { label: 'Large · 300×75mm',    w_mm: 300, h_mm: 75 },
+    ].map(p => ({ label: p.label, w: mmToPx(p.w_mm), h: mmToPx(p.h_mm) }));
+  }
+
+  function getIconPresets() {
+    if (selectedUsage === 'digital') {
+      return [
+        { label: 'Favicon · 16px',     size: 16   },
+        { label: 'App icon · 64px',    size: 64   },
+        { label: 'Web · 200px',        size: 200  },
+        { label: 'App Store · 1024px', size: 1024 },
+        { label: 'OG image · 1200px',  size: 1200 },
+      ];
+    }
+    return [
+      { label: 'Small · 30mm',    mm: 30  },
+      { label: 'Standard · 50mm', mm: 50  },
+      { label: 'Medium · 100mm',  mm: 100 },
+      { label: 'Large · 200mm',   mm: 200 },
+    ].map(p => ({ label: p.label, size: mmToPx(p.mm) }));
+  }
+
+  function getSquarePresets() {
+    if (selectedUsage === 'digital') {
+      return [
+        { label: 'Social · 1080px',  size: 1080 },
+        { label: 'Standard · 512px', size: 512  },
+        { label: 'Web · 200px',      size: 200  },
+        { label: 'Large · 2048px',   size: 2048 },
+      ];
+    }
+    return [
+      { label: 'Small · 30mm',    mm: 30  },
+      { label: 'Standard · 50mm', mm: 50  },
+      { label: 'Medium · 100mm',  mm: 100 },
+      { label: 'Large · 200mm',   mm: 200 },
+    ].map(p => ({ label: p.label, size: mmToPx(p.mm) }));
+  }
+
+  // ── Step navigation ───────────────────────────────────────────────────────────
+  function goToStep(n) {
+    [1, 2, 3].forEach(i => {
+      document.getElementById(`step${i}`).classList.toggle('active', i === n);
+    });
+    const pill1 = document.getElementById('pill1');
+    const pill2 = document.getElementById('pill2');
+    const pill3 = document.getElementById('pill3');
+    pill1.className = n === 1 ? 'step-pill active' : 'step-pill done';
+    pill2.className = n === 2 ? 'step-pill active' : (n > 2 ? 'step-pill done' : 'step-pill');
+    pill3.className = n === 3 ? 'step-pill active' : 'step-pill';
+  }
+
+  document.getElementById('pill1').addEventListener('click', () => {
+    if (document.getElementById('pill1').classList.contains('done')) goToStep(1);
+  });
+  document.getElementById('pill2').addEventListener('click', () => {
+    if (document.getElementById('pill2').classList.contains('done')) goToStep(2);
+  });
+
+  function renderStep1() {
+    const logoThumb  = buildLogoSvg(482, 120, LOGO_VARIANTS[0], 'thumb-logo');
+    const iconThumb  = buildAppIconSvg(200, { squareBg: '#EE1881', kColor: '#ffffff', rounded: false }, 'thumb-icon');
+    const squareThumb = buildSquareSvg(160, { squareBg: '#EE1881', kColor: '#ffffff', rounded: false }, 'thumb-sq');
+    document.getElementById('step1').innerHTML = `
+      <div class="asset-picker" style="grid-template-columns:repeat(3,1fr)">
+        <button class="asset-card" data-asset="logo">
+          <div class="asset-card-visual" style="background:#f9f9f9">${logoThumb}</div>
+          <div class="asset-card-label">
+            <span class="asset-card-name">Full Logo</span>
+            <span class="asset-card-desc">Horizontal lockup with wordmark</span>
+          </div>
+        </button>
+        <button class="asset-card" data-asset="icon">
+          <div class="asset-card-visual" style="background:#f0f0f0">${iconThumb}</div>
+          <div class="asset-card-label">
+            <span class="asset-card-name">App Icon</span>
+            <span class="asset-card-desc">Square icon mark</span>
+          </div>
+        </button>
+        <button class="asset-card" data-asset="square">
+          <div class="asset-card-visual" style="background:#f0f0f0">${squareThumb}</div>
+          <div class="asset-card-label">
+            <span class="asset-card-name">Square Brand</span>
+            <span class="asset-card-desc">Square social &amp; brand mark</span>
+          </div>
+        </button>
+      </div>`;
+    document.querySelectorAll('#step1 .asset-card').forEach(card => {
+      card.addEventListener('click', () => {
+        selectedAsset = card.dataset.asset;
+        goToStep(2);
+        renderStep2();
+      });
+    });
+  }
+
+  function renderStep2() {
+    document.getElementById('step2').innerHTML = `
+      <div class="step2-header">
+        <h2>How will you use this?</h2>
+        <p>Choose the context to get the right sizes and format suggestions.</p>
+      </div>
+      <div class="asset-picker">
+        <button class="asset-card" data-usage="digital">
+          <div class="asset-card-visual" style="background:#f0f4ff">
+            <svg width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="6" y="12" width="60" height="38" rx="5" stroke="#0D1013" stroke-width="3" fill="none"/>
+              <path d="M24 58h24M36 50v8" stroke="#0D1013" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="asset-card-label">
+            <span class="asset-card-name">Digital</span>
+            <span class="asset-card-desc">Screens, web, social media &amp; apps</span>
+          </div>
+        </button>
+        <button class="asset-card" data-usage="print">
+          <div class="asset-card-visual" style="background:#fff8f0">
+            <svg width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="14" y="24" width="44" height="30" rx="4" stroke="#0D1013" stroke-width="3" fill="none"/>
+              <path d="M20 24V14h32v10" stroke="#0D1013" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="20" y="40" width="32" height="16" rx="2" stroke="#0D1013" stroke-width="3" fill="none"/>
+              <circle cx="48" cy="33" r="3" fill="#0D1013"/>
+            </svg>
+          </div>
+          <div class="asset-card-label">
+            <span class="asset-card-name">Print</span>
+            <span class="asset-card-desc">Stationery, signage &amp; printed materials</span>
+          </div>
+        </button>
+      </div>`;
+
+    document.querySelector('#step2 [data-usage="digital"]').addEventListener('click', () => {
+      selectedUsage = 'digital';
+      if (selectedAsset === 'logo') { const p = getLogoPresets()[0]; logoW = p.w; logoH = p.h; }
+      else if (selectedAsset === 'icon') { iconSize = getIconPresets()[0].size; }
+      else { squareSize = getSquarePresets()[0].size; }
+      goToStep(3);
+      renderControls();
+      updatePreview();
+    });
+
+    document.querySelector('#step2 [data-usage="print"]').addEventListener('click', () => {
+      selectedUsage = 'print';
+      if (selectedAsset === 'logo') { const p = getLogoPresets()[0]; logoW = p.w; logoH = p.h; }
+      else if (selectedAsset === 'icon') { iconSize = getIconPresets()[0].size; }
+      else { squareSize = getSquarePresets()[0].size; }
+      goToStep(3);
+      renderControls();
+      updatePreview();
+    });
+  }
+
+  function renderControls() {
+    if (selectedUsage === 'print') {
+      if (selectedIconBg === null) selectedIconBg = selectedIconKColor !== '#ffffff' ? '#ffffff' : '#EE1881';
+      if (selectedSquareBg === null) selectedSquareBg = selectedSquareKColor !== '#ffffff' ? '#ffffff' : '#EE1881';
+    }
+    if (selectedAsset === 'logo') renderLogoControls();
+    else if (selectedAsset === 'icon') renderIconControls();
+    else renderSquareControls();
+  }
+
+  // ── Downloads ─────────────────────────────────────────────────────────────────
+  document.getElementById('downloadSvg').addEventListener('click', () => {
+    const svgData = getCurrentSvg();
+    const blob = new Blob([svgData], { type: 'image/svg+xml' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href     = url;
+    a.download = selectedAsset === 'logo'
+      ? `kadence-logo-${logoW}x${logoH}.svg`
+      : selectedAsset === 'icon'
+      ? `kadence-icon-${iconSize}x${iconSize}.svg`
+      : `kadence-square-${squareSize}x${squareSize}.svg`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('downloadPng').addEventListener('click', () => {
+    const svgData = getCurrentSvg();
+    const w = selectedAsset === 'logo' ? logoW : selectedAsset === 'icon' ? iconSize : squareSize;
+    const h = selectedAsset === 'logo' ? logoH : selectedAsset === 'icon' ? iconSize : squareSize;
+    const blob = new Blob([svgData], { type: 'image/svg+xml' });
+    const url  = URL.createObjectURL(blob);
+    const img  = new Image();
+    img.onload = () => {
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      const a    = document.createElement('a');
+      a.href     = canvas.toDataURL('image/png');
+      a.download = selectedAsset === 'logo'
+        ? `kadence-logo-${w}x${h}.png`
+        : selectedAsset === 'icon'
+        ? `kadence-icon-${w}x${h}.png`
+        : `kadence-square-${w}x${h}.png`;
+      a.click();
+    };
+    img.src = url;
+  });
+
+  // ── Init ──────────────────────────────────────────────────────────────────────
+  renderStep1();
+</script>
+</body>
+</html>
