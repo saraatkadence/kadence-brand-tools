@@ -992,6 +992,10 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             Download PNG
           </button>
+          <button class="btn btn-primary" id="downloadPdf" style="display:none">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download PDF
+          </button>
         </div>
       </div>
     </div>
@@ -1532,18 +1536,19 @@
   }
 
   // Returns the correct fill value for the current colour space.
-  // RGB  → hex as-is  (e.g. "#EE1881")
-  // CMYK → device-cmyk() CSS Color 4 function, recognised by Illustrator,
-  //         InDesign, and modern PDF renderers.
-  function fc(hex) {
-    if (!hex || selectedColorspace !== 'cmyk') return hex;
+  // forExport=true  → device-cmyk() when CMYK is selected (SVG download only)
+  // forExport=false → always hex (preview, PNG canvas, PDF raster)
+  // Browsers cannot paint device-cmyk() as an SVG fill attribute, so we NEVER
+  // use it for live rendering — only for the exported SVG file.
+  function fc(hex, forExport) {
+    if (!hex || !forExport || selectedColorspace !== 'cmyk') return hex;
     const { c, m, y, k } = hexToCmyk(hex);
     return `device-cmyk(${c}% ${m}% ${y}% ${k}%)`;
   }
 
-  function buildLogoSvg(w, h, { bg, icon, iconK, word }, uid) {
-    // bg rect uses viewBox coordinates (482×120), placed INSIDE the clip group
-    const bgRect = bg ? `<rect width="482" height="120" fill="${fc(bg)}"/>` : '';
+  // forExport flag threads through every builder so preview always uses hex.
+  function buildLogoSvg(w, h, { bg, icon, iconK, word }, uid, forExport) {
+    const bgRect = bg ? `<rect width="482" height="120" fill="${fc(bg, forExport)}"/>` : '';
     const cpId = `cp_${uid}`;
     let maskDef = '', iconBgMaskAttr = '', iconKPaths = '';
     if (iconK === null) {
@@ -1552,39 +1557,39 @@
       maskDef = `<mask id="${kmId}" maskUnits="userSpaceOnUse"><rect x="-1" y="-1" width="122" height="122" fill="white"/>${blacks}</mask>`;
       iconBgMaskAttr = ` mask="url(#${kmId})"`;
     } else {
-      iconKPaths = ICON_K_DS.map(d => `<path d="${d}" fill="${fc(iconK)}"/>`).join('');
+      iconKPaths = ICON_K_DS.map(d => `<path d="${d}" fill="${fc(iconK, forExport)}"/>`).join('');
     }
-    return `<svg width="${w}" height="${h}" viewBox="0 0 482 120" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#${cpId})">${bgRect}<path d="${ICON_BG_D}" fill="${fc(icon)}"${iconBgMaskAttr}/>${iconKPaths}<path fill-rule="evenodd" clip-rule="evenodd" d="${WORDMARK_D}" fill="${fc(word)}"/></g><defs>${maskDef}<clipPath id="${cpId}"><rect width="481.2" height="120" fill="white"/></clipPath></defs></svg>`;
+    return `<svg width="${w}" height="${h}" viewBox="0 0 482 120" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#${cpId})">${bgRect}<path d="${ICON_BG_D}" fill="${fc(icon, forExport)}"${iconBgMaskAttr}/>${iconKPaths}<path fill-rule="evenodd" clip-rule="evenodd" d="${WORDMARK_D}" fill="${fc(word, forExport)}"/></g><defs>${maskDef}<clipPath id="${cpId}"><rect width="481.2" height="120" fill="white"/></clipPath></defs></svg>`;
   }
 
-  function buildAppIconSvg(size, { squareBg, kColor, rounded }, uid) {
+  function buildAppIconSvg(size, { squareBg, kColor, rounded }, uid, forExport) {
     const cpId = `cp_${uid}`;
     const rxAttr = rounded ? ' rx="104"' : '';
-    const bgFill = squareBg ? `<rect width="513" height="513" fill="${fc(squareBg)}"/>` : '';
-    const kPaths = AI_K_DS.map(d => `<path d="${d}" fill="${fc(kColor)}"/>`).join('');
+    const bgFill = squareBg ? `<rect width="513" height="513" fill="${fc(squareBg, forExport)}"/>` : '';
+    const kPaths = AI_K_DS.map(d => `<path d="${d}" fill="${fc(kColor, forExport)}"/>`).join('');
     return `<svg width="${size}" height="${size}" viewBox="0 0 513 513" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#${cpId})">${bgFill}${kPaths}</g><defs><clipPath id="${cpId}"><rect width="513" height="513"${rxAttr}/></clipPath></defs></svg>`;
   }
 
-  function buildSquareSvg(size, { squareBg, kColor, rounded }, uid) {
+  function buildSquareSvg(size, { squareBg, kColor, rounded }, uid, forExport) {
     const cpId = `cp_${uid}`;
     const rxAttr = rounded ? ' rx="219"' : '';
-    const bgFill = squareBg ? `<rect width="1080" height="1080" fill="${fc(squareBg)}"/>` : '';
-    const kPaths = SQ_K_DS.map(d => `<path d="${d}" fill="${fc(kColor)}"/>`).join('');
+    const bgFill = squareBg ? `<rect width="1080" height="1080" fill="${fc(squareBg, forExport)}"/>` : '';
+    const kPaths = SQ_K_DS.map(d => `<path d="${d}" fill="${fc(kColor, forExport)}"/>`).join('');
     return `<svg width="${size}" height="${size}" viewBox="0 0 1080 1080" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#${cpId})">${bgFill}${kPaths}</g><defs><clipPath id="${cpId}"><rect width="1080" height="1080"${rxAttr}/></clipPath></defs></svg>`;
   }
 
-  function getCurrentSvg() {
+  // forExport=true  → CMYK device-cmyk() fills + XML declaration (SVG export)
+  // forExport=false → hex fills, no declaration (preview + PNG/PDF raster)
+  function getCurrentSvg(forExport) {
     let svg;
     if (selectedAsset === 'logo') {
-      svg = buildLogoSvg(logoW, logoH, { ...LOGO_VARIANTS[selectedLogoVariant], bg: selectedLogoBg }, 'main');
+      svg = buildLogoSvg(logoW, logoH, { ...LOGO_VARIANTS[selectedLogoVariant], bg: selectedLogoBg }, 'main', forExport);
     } else if (selectedAsset === 'icon') {
-      svg = buildAppIconSvg(iconSize, { squareBg: selectedIconBg, kColor: selectedIconKColor, rounded: iconRounded }, 'main');
+      svg = buildAppIconSvg(iconSize, { squareBg: selectedIconBg, kColor: selectedIconKColor, rounded: iconRounded }, 'main', forExport);
     } else {
-      svg = buildSquareSvg(squareSize, { squareBg: selectedSquareBg, kColor: selectedSquareKColor, rounded: squareRounded }, 'main');
+      svg = buildSquareSvg(squareSize, { squareBg: selectedSquareBg, kColor: selectedSquareKColor, rounded: squareRounded }, 'main', forExport);
     }
-    // CMYK SVG: prepend XML declaration so colour values are handled correctly
-    // by Illustrator, InDesign and PDF-ready workflows.
-    if (selectedColorspace === 'cmyk') {
+    if (forExport && selectedColorspace === 'cmyk') {
       svg = '<?xml version="1.0" encoding="UTF-8"?>\n' + svg;
     }
     return svg;
@@ -1606,11 +1611,11 @@
   function updatePreview() {
     // Icon/square preview always renders at native size so the frame never jumps
     if (selectedAsset === 'icon') {
-      preview.innerHTML = buildAppIconSvg(ICON_SIZE0, { squareBg: selectedIconBg, kColor: selectedIconKColor, rounded: iconRounded }, 'main');
+      preview.innerHTML = buildAppIconSvg(ICON_SIZE0, { squareBg: selectedIconBg, kColor: selectedIconKColor, rounded: iconRounded }, 'main', false);
     } else if (selectedAsset === 'square') {
-      preview.innerHTML = buildSquareSvg(SQ_SIZE0, { squareBg: selectedSquareBg, kColor: selectedSquareKColor, rounded: squareRounded }, 'main');
+      preview.innerHTML = buildSquareSvg(SQ_SIZE0, { squareBg: selectedSquareBg, kColor: selectedSquareKColor, rounded: squareRounded }, 'main', false);
     } else {
-      preview.innerHTML = getCurrentSvg();
+      preview.innerHTML = getCurrentSvg(false); // always hex for preview
     }
     const area = document.querySelector('.preview-area');
     if (selectedAsset === 'icon' || selectedAsset === 'square') {
@@ -2135,11 +2140,16 @@
     if (selectedAsset === 'logo') renderLogoControls();
     else if (selectedAsset === 'icon') renderIconControls();
     else renderSquareControls();
+    // Show only PDF in print mode; SVG + PNG in digital mode
+    const isPrint = selectedUsage === 'print';
+    document.getElementById('downloadSvg').style.display = isPrint ? 'none' : '';
+    document.getElementById('downloadPng').style.display = isPrint ? 'none' : '';
+    document.getElementById('downloadPdf').style.display = isPrint ? '' : 'none';
   }
 
   // ── Downloads ─────────────────────────────────────────────────────────────────
   document.getElementById('downloadSvg').addEventListener('click', () => {
-    const svgData = getCurrentSvg();
+    const svgData = getCurrentSvg(true); // forExport=true → CMYK values if selected
     const blob = new Blob([svgData], { type: 'image/svg+xml' });
     const url  = URL.createObjectURL(blob);
     const a    = document.createElement('a');
@@ -2153,35 +2163,98 @@
     URL.revokeObjectURL(url);
   });
 
-  document.getElementById('downloadPng').addEventListener('click', () => {
-    // PNG colour space is always sRGB — browsers cannot produce CMYK PNG.
-    // Direct the user to use the SVG export for CMYK print workflows.
+  document.getElementById('downloadPng').addEventListener('click', async () => {
     if (selectedColorspace === 'cmyk') {
-      alert('PNG exports are always sRGB.\n\nFor CMYK print, download the SVG instead — it uses device-cmyk() fill values that are recognised by Illustrator and InDesign.');
+      alert('PNG exports are always sRGB.\n\nFor CMYK print, download the SVG instead — it uses device-cmyk() fill values recognised by Illustrator and InDesign.');
       return;
     }
-    const svgData = getCurrentSvg();
+    const svgData = getCurrentSvg(false); // RGB hex — device-cmyk() would be invisible on canvas
     const w = selectedAsset === 'logo' ? logoW : selectedAsset === 'icon' ? iconSize : squareSize;
     const h = selectedAsset === 'logo' ? logoH : selectedAsset === 'icon' ? iconSize : squareSize;
+    // Render at 3× output size so the PNG is sharp at any DPI setting
+    const SCALE = 3;
+    const PW = w * SCALE, PH = h * SCALE;
+    const offCanvas = document.createElement('canvas');
+    offCanvas.width = PW; offCanvas.height = PH;
+    const ctx = offCanvas.getContext('2d');
     const blob = new Blob([svgData], { type: 'image/svg+xml' });
-    const url  = URL.createObjectURL(blob);
-    const img  = new Image();
-    img.onload = () => {
-      canvas.width = w; canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, w, h);
-      ctx.drawImage(img, 0, 0, w, h);
-      URL.revokeObjectURL(url);
-      const a    = document.createElement('a');
-      a.href     = canvas.toDataURL('image/png');
-      a.download = selectedAsset === 'logo'
-        ? `kadence-logo-${w}x${h}.png`
+    try {
+      const bmp = await createImageBitmap(blob, { resizeWidth: PW, resizeHeight: PH, resizeQuality: 'high' });
+      ctx.drawImage(bmp, 0, 0, PW, PH);
+      bmp.close();
+    } catch (_) {
+      await new Promise((res, rej) => {
+        const img = new Image();
+        const url = URL.createObjectURL(blob);
+        img.onload = () => { ctx.drawImage(img, 0, 0, PW, PH); URL.revokeObjectURL(url); res(); };
+        img.onerror = () => { URL.revokeObjectURL(url); rej(); };
+        img.src = url;
+      });
+    }
+    const a = document.createElement('a');
+    a.href = offCanvas.toDataURL('image/png');
+    a.download = selectedAsset === 'logo'
+      ? `kadence-logo-${PW}x${PH}.png`
+      : selectedAsset === 'icon'
+      ? `kadence-icon-${PW}x${PH}.png`
+      : `kadence-square-${PW}x${PH}.png`;
+    a.click();
+  });
+
+  // ── PDF download (print workflow only) ───────────────────────────────────────
+  document.getElementById('downloadPdf').addEventListener('click', async () => {
+    let waited = 0;
+    while (!window.jspdf && waited < 8000) { await new Promise(r => setTimeout(r, 200)); waited += 200; }
+    if (!window.jspdf) { alert('PDF library not loaded — please check your connection.'); return; }
+
+    const btn = document.getElementById('downloadPdf');
+    const orig = btn.innerHTML; btn.innerHTML = 'Generating…'; btn.disabled = true;
+
+    try {
+      const { jsPDF } = window.jspdf;
+      const wPx = selectedAsset === 'logo' ? logoW : selectedAsset === 'icon' ? iconSize : squareSize;
+      const hPx = selectedAsset === 'logo' ? logoH : selectedAsset === 'icon' ? iconSize : squareSize;
+      // Convert pixels → mm using the selected print resolution
+      const wMm = +(wPx / printResolution * 25.4).toFixed(3);
+      const hMm = +(hPx / printResolution * 25.4).toFixed(3);
+
+      // Render SVG at 4× output resolution using createImageBitmap
+      const SCALE = 4;
+      const PW = wPx * SCALE, PH = hPx * SCALE;
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = PW; offCanvas.height = PH;
+      const ctx = offCanvas.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, PW, PH);
+
+      const svgData = getCurrentSvg(false); // RGB hex for raster embed
+      const blob = new Blob([svgData], { type: 'image/svg+xml' });
+      try {
+        const bmp = await createImageBitmap(blob, { resizeWidth: PW, resizeHeight: PH, resizeQuality: 'high' });
+        ctx.drawImage(bmp, 0, 0, PW, PH); bmp.close();
+      } catch (_) {
+        await new Promise((res, rej) => {
+          const img = new Image();
+          const url = URL.createObjectURL(blob);
+          img.onload = () => { ctx.drawImage(img, 0, 0, PW, PH); URL.revokeObjectURL(url); res(); };
+          img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('SVG load failed')); };
+          img.src = url;
+        });
+      }
+
+      const pdf = new jsPDF({ orientation: wMm >= hMm ? 'landscape' : 'portrait', unit: 'mm', format: [wMm, hMm] });
+      pdf.addImage(offCanvas.toDataURL('image/png'), 'PNG', 0, 0, wMm, hMm);
+      const name = selectedAsset === 'logo'
+        ? `kadence-logo-${wMm}x${hMm}mm.pdf`
         : selectedAsset === 'icon'
-        ? `kadence-icon-${w}x${h}.png`
-        : `kadence-square-${w}x${h}.png`;
-      a.click();
-    };
-    img.src = url;
+        ? `kadence-icon-${wMm}mm.pdf`
+        : `kadence-square-${wMm}mm.pdf`;
+      pdf.save(name);
+    } catch (e) {
+      console.error('PDF error:', e);
+      alert('Could not generate PDF: ' + e.message);
+    } finally {
+      btn.innerHTML = orig; btn.disabled = false;
+    }
   });
 
   // ── Init ──────────────────────────────────────────────────────────────────────
