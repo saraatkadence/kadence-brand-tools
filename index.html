@@ -1578,18 +1578,24 @@
     return `<svg width="${size}" height="${size}" viewBox="0 0 1080 1080" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#${cpId})">${bgFill}${kPaths}</g><defs><clipPath id="${cpId}"><rect width="1080" height="1080"${rxAttr}/></clipPath></defs></svg>`;
   }
 
-  // forExport=true  → CMYK device-cmyk() fills + XML declaration (SVG export)
-  // forExport=false → hex fills, no declaration (preview + PNG/PDF raster)
+  // forExport=true  → CMYK device-cmyk() fills + XML declaration + mm dimensions for print (SVG export)
+  // forExport=false → hex fills, px dimensions, no declaration (preview + PNG/PDF raster)
   function getCurrentSvg(forExport) {
     let svg;
+    // For print SVG exports, output mm dimensions so Illustrator/InDesign open at the correct artboard size
+    const isPrintExport = forExport && selectedUsage === 'print';
     if (selectedAsset === 'logo') {
-      svg = buildLogoSvg(logoW, logoH, { ...LOGO_VARIANTS[selectedLogoVariant], bg: selectedLogoBg }, 'main', forExport);
+      const w = isPrintExport ? `${(logoW / printResolution * 25.4).toFixed(2)}mm` : logoW;
+      const h = isPrintExport ? `${(logoH / printResolution * 25.4).toFixed(2)}mm` : logoH;
+      svg = buildLogoSvg(w, h, { ...LOGO_VARIANTS[selectedLogoVariant], bg: selectedLogoBg }, 'main', forExport);
     } else if (selectedAsset === 'icon') {
-      svg = buildAppIconSvg(iconSize, { squareBg: selectedIconBg, kColor: selectedIconKColor, rounded: iconRounded }, 'main', forExport);
+      const s = isPrintExport ? `${(iconSize / printResolution * 25.4).toFixed(2)}mm` : iconSize;
+      svg = buildAppIconSvg(s, { squareBg: selectedIconBg, kColor: selectedIconKColor, rounded: iconRounded }, 'main', forExport);
     } else {
-      svg = buildSquareSvg(squareSize, { squareBg: selectedSquareBg, kColor: selectedSquareKColor, rounded: squareRounded }, 'main', forExport);
+      const s = isPrintExport ? `${(squareSize / printResolution * 25.4).toFixed(2)}mm` : squareSize;
+      svg = buildSquareSvg(s, { squareBg: selectedSquareBg, kColor: selectedSquareKColor, rounded: squareRounded }, 'main', forExport);
     }
-    if (forExport && selectedColorspace === 'cmyk') {
+    if (forExport) {
       svg = '<?xml version="1.0" encoding="UTF-8"?>\n' + svg;
     }
     return svg;
@@ -1688,7 +1694,7 @@
         <button class="corner-btn${printResolution === 300 ? ' active' : ''}" data-dpi="300">300 dpi</button>
         <button class="corner-btn${printResolution === 600 ? ' active' : ''}" data-dpi="600">600 dpi</button>
       </div>
-      <p class="print-note">Resolution sets exported PNG dimensions — SVG is always vector.<br>CMYK exports use <code>device-cmyk()</code> colour values in the SVG file, recognised by Illustrator and InDesign. PNG is sRGB only — use SVG for CMYK print workflows.</p>`;
+      <p class="print-note">SVG is vector and resolution-independent. PDF is a high-resolution raster sized to the dimensions above.<br>CMYK exports embed <code>device-cmyk()</code> colour values in the SVG, recognised by Illustrator and InDesign.</p>`;
     controls.appendChild(wrap);
 
     wrap.querySelectorAll('[data-cs]').forEach(btn => {
@@ -1736,8 +1742,8 @@
       <p class="section-label">Custom size</p>
       <div class="size-inputs">
         <div class="input-group">
-          <label>Width (px)</label>
-          <input type="number" id="widthInput" value="${logoW}" min="1" />
+          <label>Width (${selectedUsage === 'print' ? 'mm' : 'px'})</label>
+          <input type="number" id="widthInput" value="${selectedUsage === 'print' ? (logoW / printResolution * 25.4).toFixed(1) : logoW}" min="${selectedUsage === 'print' ? '0.1' : '1'}" step="${selectedUsage === 'print' ? '0.1' : '1'}" />
         </div>
         <button class="lock-btn ${locked ? 'locked' : ''}" id="lockBtn" title="Lock aspect ratio">
           <svg id="lockIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1747,8 +1753,8 @@
           </svg>
         </button>
         <div class="input-group">
-          <label>Height (px)</label>
-          <input type="number" id="heightInput" value="${logoH}" min="1" />
+          <label>Height (${selectedUsage === 'print' ? 'mm' : 'px'})</label>
+          <input type="number" id="heightInput" value="${selectedUsage === 'print' ? (logoH / printResolution * 25.4).toFixed(1) : logoH}" min="${selectedUsage === 'print' ? '0.1' : '1'}" step="${selectedUsage === 'print' ? '0.1' : '1'}" />
         </div>
       </div>
       <p class="section-label">Colour Variant</p>
@@ -1791,14 +1797,22 @@
     });
 
     document.getElementById('widthInput').addEventListener('input', e => {
-      logoW = parseInt(e.target.value) || 1;
-      if (locked) { logoH = Math.round(logoW / LOGO_ASPECT); document.getElementById('heightInput').value = logoH; }
+      const val = parseFloat(e.target.value) || 1;
+      logoW = selectedUsage === 'print' ? mmToPx(val) : (parseInt(val) || 1);
+      if (locked) {
+        logoH = Math.round(logoW / LOGO_ASPECT);
+        document.getElementById('heightInput').value = selectedUsage === 'print' ? (logoH / printResolution * 25.4).toFixed(1) : logoH;
+      }
       document.querySelectorAll('#presets .preset-btn').forEach(b => b.classList.remove('active'));
       updatePreview();
     });
     document.getElementById('heightInput').addEventListener('input', e => {
-      logoH = parseInt(e.target.value) || 1;
-      if (locked) { logoW = Math.round(logoH * LOGO_ASPECT); document.getElementById('widthInput').value = logoW; }
+      const val = parseFloat(e.target.value) || 1;
+      logoH = selectedUsage === 'print' ? mmToPx(val) : (parseInt(val) || 1);
+      if (locked) {
+        logoW = Math.round(logoH * LOGO_ASPECT);
+        document.getElementById('widthInput').value = selectedUsage === 'print' ? (logoW / printResolution * 25.4).toFixed(1) : logoW;
+      }
       document.querySelectorAll('#presets .preset-btn').forEach(b => b.classList.remove('active'));
       updatePreview();
     });
@@ -1807,8 +1821,8 @@
         document.querySelectorAll('#presets .preset-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         logoW = parseInt(btn.dataset.w); logoH = parseInt(btn.dataset.h);
-        document.getElementById('widthInput').value = logoW;
-        document.getElementById('heightInput').value = logoH;
+        document.getElementById('widthInput').value = selectedUsage === 'print' ? (logoW / printResolution * 25.4).toFixed(1) : logoW;
+        document.getElementById('heightInput').value = selectedUsage === 'print' ? (logoH / printResolution * 25.4).toFixed(1) : logoH;
         updatePreview();
       });
     });
@@ -1826,8 +1840,8 @@
       <p class="section-label">Custom size</p>
       <div class="size-inputs">
         <div class="input-group">
-          <label>Size (px)</label>
-          <input type="number" id="iconSizeInput" value="${iconSize}" min="1" style="max-width:180px" />
+          <label>Size (${selectedUsage === 'print' ? 'mm' : 'px'})</label>
+          <input type="number" id="iconSizeInput" value="${selectedUsage === 'print' ? (iconSize / printResolution * 25.4).toFixed(1) : iconSize}" min="${selectedUsage === 'print' ? '0.1' : '1'}" step="${selectedUsage === 'print' ? '0.1' : '1'}" style="max-width:180px" />
         </div>
       </div>
       <p class="section-label">Content colour</p>
@@ -1874,7 +1888,8 @@
     });
 
     document.getElementById('iconSizeInput').addEventListener('input', e => {
-      iconSize = parseInt(e.target.value) || 1;
+      const val = parseFloat(e.target.value) || 1;
+      iconSize = selectedUsage === 'print' ? mmToPx(val) : (parseInt(val) || 1);
       document.querySelectorAll('#presets .preset-btn').forEach(b => b.classList.remove('active'));
       updatePreview();
     });
@@ -1883,7 +1898,7 @@
         document.querySelectorAll('#presets .preset-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         iconSize = parseInt(btn.dataset.size);
-        document.getElementById('iconSizeInput').value = iconSize;
+        document.getElementById('iconSizeInput').value = selectedUsage === 'print' ? (iconSize / printResolution * 25.4).toFixed(1) : iconSize;
         updatePreview();
       });
     });
@@ -1901,8 +1916,8 @@
       <p class="section-label">Custom size</p>
       <div class="size-inputs">
         <div class="input-group">
-          <label>Size (px)</label>
-          <input type="number" id="squareSizeInput" value="${squareSize}" min="1" style="max-width:180px" />
+          <label>Size (${selectedUsage === 'print' ? 'mm' : 'px'})</label>
+          <input type="number" id="squareSizeInput" value="${selectedUsage === 'print' ? (squareSize / printResolution * 25.4).toFixed(1) : squareSize}" min="${selectedUsage === 'print' ? '0.1' : '1'}" step="${selectedUsage === 'print' ? '0.1' : '1'}" style="max-width:180px" />
         </div>
       </div>
       <p class="section-label">Content colour</p>
@@ -1949,7 +1964,8 @@
     });
 
     document.getElementById('squareSizeInput').addEventListener('input', e => {
-      squareSize = parseInt(e.target.value) || 1;
+      const val = parseFloat(e.target.value) || 1;
+      squareSize = selectedUsage === 'print' ? mmToPx(val) : (parseInt(val) || 1);
       document.querySelectorAll('#presets .preset-btn').forEach(b => b.classList.remove('active'));
       updatePreview();
     });
@@ -1958,7 +1974,7 @@
         document.querySelectorAll('#presets .preset-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         squareSize = parseInt(btn.dataset.size);
-        document.getElementById('squareSizeInput').value = squareSize;
+        document.getElementById('squareSizeInput').value = selectedUsage === 'print' ? (squareSize / printResolution * 25.4).toFixed(1) : squareSize;
         updatePreview();
       });
     });
@@ -2140,35 +2156,44 @@
     if (selectedAsset === 'logo') renderLogoControls();
     else if (selectedAsset === 'icon') renderIconControls();
     else renderSquareControls();
-    // Show only PDF in print mode; SVG + PNG in digital mode
+    // Print mode: SVG + PDF; Digital mode: SVG + PNG (no PDF)
     const isPrint = selectedUsage === 'print';
-    document.getElementById('downloadSvg').style.display = isPrint ? 'none' : '';
+    document.getElementById('downloadSvg').style.display = '';
     document.getElementById('downloadPng').style.display = isPrint ? 'none' : '';
     document.getElementById('downloadPdf').style.display = isPrint ? '' : 'none';
   }
 
   // ── Downloads ─────────────────────────────────────────────────────────────────
   document.getElementById('downloadSvg').addEventListener('click', () => {
-    const svgData = getCurrentSvg(true); // forExport=true → CMYK values if selected
+    const svgData = getCurrentSvg(true); // forExport=true → CMYK values + mm dimensions for print
     const blob = new Blob([svgData], { type: 'image/svg+xml' });
     const url  = URL.createObjectURL(blob);
     const a    = document.createElement('a');
     a.href     = url;
-    a.download = selectedAsset === 'logo'
-      ? `kadence-logo-${logoW}x${logoH}.svg`
-      : selectedAsset === 'icon'
-      ? `kadence-icon-${iconSize}x${iconSize}.svg`
-      : `kadence-square-${squareSize}x${squareSize}.svg`;
+    const isPrint = selectedUsage === 'print';
+    const cs = isPrint && selectedColorspace === 'cmyk' ? '-cmyk' : '';
+    if (selectedAsset === 'logo') {
+      const label = isPrint
+        ? `${(logoW / printResolution * 25.4).toFixed(1)}x${(logoH / printResolution * 25.4).toFixed(1)}mm`
+        : `${logoW}x${logoH}px`;
+      a.download = `kadence-logo-${label}${cs}.svg`;
+    } else if (selectedAsset === 'icon') {
+      const label = isPrint
+        ? `${(iconSize / printResolution * 25.4).toFixed(1)}mm`
+        : `${iconSize}px`;
+      a.download = `kadence-icon-${label}${cs}.svg`;
+    } else {
+      const label = isPrint
+        ? `${(squareSize / printResolution * 25.4).toFixed(1)}mm`
+        : `${squareSize}px`;
+      a.download = `kadence-square-${label}${cs}.svg`;
+    }
     a.click();
     URL.revokeObjectURL(url);
   });
 
   document.getElementById('downloadPng').addEventListener('click', async () => {
-    if (selectedColorspace === 'cmyk') {
-      alert('PNG exports are always sRGB.\n\nFor CMYK print, download the SVG instead — it uses device-cmyk() fill values recognised by Illustrator and InDesign.');
-      return;
-    }
-    const svgData = getCurrentSvg(false); // RGB hex — device-cmyk() would be invisible on canvas
+    const svgData = getCurrentSvg(false); // always RGB hex — PNG is sRGB only
     const w = selectedAsset === 'logo' ? logoW : selectedAsset === 'icon' ? iconSize : squareSize;
     const h = selectedAsset === 'logo' ? logoH : selectedAsset === 'icon' ? iconSize : squareSize;
     // Render at 3× output size so the PNG is sharp at any DPI setting
