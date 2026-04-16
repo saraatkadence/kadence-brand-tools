@@ -1316,53 +1316,40 @@
       .documentElement;
   }
 
-  // ── High-resolution canvas render ────────────────────────────────────────
-  // createImageBitmap({ resizeWidth, resizeHeight }) tells the browser to
-  // rasterise the SVG at exactly PW×PH pixels — no upscaling from the SVG's
-  // intrinsic 190×284 size. SCALE=10 → 1900×2840 px → ~877 DPI for 55×85 mm.
+  // ── Shared SVG → canvas rasteriser ─────────────────────────────────────────
+  // Rewrites the SVG's own width/height attributes to targetW×targetH so the
+  // browser rasterises at exactly that resolution. Draws at natural size so no
+  // upscaling occurs. Works in all browsers; no createImageBitmap needed.
+  async function renderSvgToCanvas(svgStr, targetW, targetH, bgColor) {
+    const hiRes = svgStr
+      .replace(/(<svg\b[^>]*)\bwidth="[^"]*"/, `$1width="${targetW}"`)
+      .replace(/(<svg\b[^>]*)\bheight="[^"]*"/, `$1height="${targetH}"`);
+    const canvas = document.createElement('canvas');
+    canvas.width = targetW; canvas.height = targetH;
+    const ctx = canvas.getContext('2d');
+    if (bgColor) { ctx.fillStyle = bgColor; ctx.fillRect(0, 0, targetW, targetH); }
+    const url = URL.createObjectURL(new Blob([hiRes], { type: 'image/svg+xml' }));
+    await new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload  = () => { ctx.drawImage(img, 0, 0); URL.revokeObjectURL(url); resolve(); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('SVG rasterisation failed')); };
+      img.src = url;
+    });
+    return canvas;
+  }
+
   async function renderCardToCanvas(side, scale) {
     const VW = 190, VH = 284;
-    const PW = VW * scale;
-    const PH = VH * scale;
-
-    const canvas = document.createElement('canvas');
-    canvas.width  = PW;
-    canvas.height = PH;
-    const ctx = canvas.getContext('2d');
-
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, PW, PH);
-
+    const PW = VW * scale, PH = VH * scale;
     const dataURI = side === 'front' ? SVG_FRONT_DATA : SVG_BACK_DATA;
     const svgText = new TextDecoder().decode(
       Uint8Array.from(atob(dataURI.split(',')[1]), c => c.charCodeAt(0))
     );
-    const blob = new Blob([svgText], { type: 'image/svg+xml' });
-
-    // createImageBitmap with resize forces the SVG decoder to produce exactly
-    // PW×PH pixels — the only API that guarantees this.
-    try {
-      const bmp = await createImageBitmap(blob, {
-        resizeWidth: PW, resizeHeight: PH, resizeQuality: 'high'
-      });
-      ctx.drawImage(bmp, 0, 0, PW, PH);
-      bmp.close();
-    } catch (_) {
-      // Fallback: set explicit width/height in the SVG source, then load as img
-      const hiRes = svgText
-        .replace(/(<svg\b[^>]*?)\swidth="[^"]*"/, `$1 width="${PW}"`)
-        .replace(/(<svg\b[^>]*?)\sheight="[^"]*"/, `$1 height="${PH}"`);
-      const url = URL.createObjectURL(new Blob([hiRes], { type: 'image/svg+xml' }));
-      await new Promise((res, rej) => {
-        const img = new Image();
-        img.onload  = () => { ctx.drawImage(img, 0, 0, PW, PH); URL.revokeObjectURL(url); res(); };
-        img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('SVG load failed')); };
-        img.src = url;
-      });
-    }
+    const canvas = await renderSvgToCanvas(svgText, PW, PH, '#ffffff');
 
     if (side === 'front') {
       await document.fonts.ready;
+      const ctx = canvas.getContext('2d');
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle    = '#000000';
 
@@ -2200,40 +2187,27 @@
   });
 
   document.getElementById('downloadPng').addEventListener('click', async () => {
-    const svgData = getCurrentSvg(false); // always RGB hex — PNG is sRGB only
-    const w = selectedAsset === 'logo' ? logoW : selectedAsset === 'icon' ? iconSize : squareSize;
-    const h = selectedAsset === 'logo' ? logoH : selectedAsset === 'icon' ? iconSize : squareSize;
-    // Render at 3× output size so the PNG is sharp at any DPI setting
-    const SCALE = 3;
-    const PW = w * SCALE, PH = h * SCALE;
-    const offCanvas = document.createElement('canvas');
-    offCanvas.width = PW; offCanvas.height = PH;
-    const ctx = offCanvas.getContext('2d');
-    const blob = new Blob([svgData], { type: 'image/svg+xml' });
     try {
-      const bmp = await createImageBitmap(blob, { resizeWidth: PW, resizeHeight: PH, resizeQuality: 'high' });
-      ctx.drawImage(bmp, 0, 0, PW, PH);
-      bmp.close();
-    } catch (_) {
-      await new Promise((res, rej) => {
-        const img = new Image();
-        const url = URL.createObjectURL(blob);
-        img.onload = () => { ctx.drawImage(img, 0, 0, PW, PH); URL.revokeObjectURL(url); res(); };
-        img.onerror = () => { URL.revokeObjectURL(url); rej(); };
-        img.src = url;
-      });
+      const svgData = getCurrentSvg(false);
+      const w = selectedAsset === 'logo' ? logoW : selectedAsset === 'icon' ? iconSize : squareSize;
+      const h = selectedAsset === 'logo' ? logoH : selectedAsset === 'icon' ? iconSize : squareSize;
+      const SCALE = 3;
+      const canvas = await renderSvgToCanvas(svgData, w * SCALE, h * SCALE);
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.style.display = 'none';
+      a.download = selectedAsset === 'logo'
+        ? `kadence-logo-${w * SCALE}x${h * SCALE}.png`
+        : selectedAsset === 'icon'
+        ? `kadence-icon-${w * SCALE}x${h * SCALE}.png`
+        : `kadence-square-${w * SCALE}x${h * SCALE}.png`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => document.body.removeChild(a), 200);
+    } catch (e) {
+      console.error('PNG export error:', e);
+      alert('PNG export failed: ' + e.message);
     }
-    const a = document.createElement('a');
-    a.href = offCanvas.toDataURL('image/png');
-    a.style.display = 'none';
-    a.download = selectedAsset === 'logo'
-      ? `kadence-logo-${PW}x${PH}.png`
-      : selectedAsset === 'icon'
-      ? `kadence-icon-${PW}x${PH}.png`
-      : `kadence-square-${PW}x${PH}.png`;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => document.body.removeChild(a), 200);
   });
 
   // ── PDF download (print workflow only) ───────────────────────────────────────
@@ -2252,32 +2226,12 @@
       // Convert pixels → mm using the selected print resolution
       const wMm = +(wPx / printResolution * 25.4).toFixed(3);
       const hMm = +(hPx / printResolution * 25.4).toFixed(3);
-
-      // Render SVG at 4× output resolution using createImageBitmap
+      // Render at 4× the output pixel size for high-DPI quality
       const SCALE = 4;
-      const PW = wPx * SCALE, PH = hPx * SCALE;
-      const offCanvas = document.createElement('canvas');
-      offCanvas.width = PW; offCanvas.height = PH;
-      const ctx = offCanvas.getContext('2d');
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, PW, PH);
-
-      const svgData = getCurrentSvg(false); // RGB hex for raster embed
-      const blob = new Blob([svgData], { type: 'image/svg+xml' });
-      try {
-        const bmp = await createImageBitmap(blob, { resizeWidth: PW, resizeHeight: PH, resizeQuality: 'high' });
-        ctx.drawImage(bmp, 0, 0, PW, PH); bmp.close();
-      } catch (_) {
-        await new Promise((res, rej) => {
-          const img = new Image();
-          const url = URL.createObjectURL(blob);
-          img.onload = () => { ctx.drawImage(img, 0, 0, PW, PH); URL.revokeObjectURL(url); res(); };
-          img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('SVG load failed')); };
-          img.src = url;
-        });
-      }
-
+      const svgData = getCurrentSvg(false); // RGB hex — raster embed
+      const canvas = await renderSvgToCanvas(svgData, wPx * SCALE, hPx * SCALE, '#ffffff');
       const pdf = new jsPDF({ orientation: wMm >= hMm ? 'landscape' : 'portrait', unit: 'mm', format: [wMm, hMm] });
-      pdf.addImage(offCanvas.toDataURL('image/png'), 'PNG', 0, 0, wMm, hMm);
+      pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, wMm, hMm);
       const name = selectedAsset === 'logo'
         ? `kadence-logo-${wMm}x${hMm}mm.pdf`
         : selectedAsset === 'icon'
