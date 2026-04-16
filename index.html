@@ -2165,31 +2165,38 @@
 
   // ── Downloads ─────────────────────────────────────────────────────────────────
   document.getElementById('downloadSvg').addEventListener('click', () => {
-    const svgData = getCurrentSvg(true); // forExport=true → CMYK values + mm dimensions for print
-    const blob = new Blob([svgData], { type: 'image/svg+xml' });
-    const url  = URL.createObjectURL(blob);
-    const a    = document.createElement('a');
-    a.href     = url;
-    const isPrint = selectedUsage === 'print';
-    const cs = isPrint && selectedColorspace === 'cmyk' ? '-cmyk' : '';
-    if (selectedAsset === 'logo') {
-      const label = isPrint
-        ? `${(logoW / printResolution * 25.4).toFixed(1)}x${(logoH / printResolution * 25.4).toFixed(1)}mm`
-        : `${logoW}x${logoH}px`;
-      a.download = `kadence-logo-${label}${cs}.svg`;
-    } else if (selectedAsset === 'icon') {
-      const label = isPrint
-        ? `${(iconSize / printResolution * 25.4).toFixed(1)}mm`
-        : `${iconSize}px`;
-      a.download = `kadence-icon-${label}${cs}.svg`;
-    } else {
-      const label = isPrint
-        ? `${(squareSize / printResolution * 25.4).toFixed(1)}mm`
-        : `${squareSize}px`;
-      a.download = `kadence-square-${label}${cs}.svg`;
+    try {
+      const svgData = getCurrentSvg(true); // forExport=true → CMYK values + mm dimensions for print
+      const blob = new Blob([svgData], { type: 'image/svg+xml' });
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      a.href     = url;
+      a.style.display = 'none';
+      const isPrint = selectedUsage === 'print';
+      const cs = isPrint && selectedColorspace === 'cmyk' ? '-cmyk' : '';
+      if (selectedAsset === 'logo') {
+        const label = isPrint
+          ? `${(logoW / printResolution * 25.4).toFixed(1)}x${(logoH / printResolution * 25.4).toFixed(1)}mm`
+          : `${logoW}x${logoH}px`;
+        a.download = `kadence-logo-${label}${cs}.svg`;
+      } else if (selectedAsset === 'icon') {
+        const label = isPrint
+          ? `${(iconSize / printResolution * 25.4).toFixed(1)}mm`
+          : `${iconSize}px`;
+        a.download = `kadence-icon-${label}${cs}.svg`;
+      } else {
+        const label = isPrint
+          ? `${(squareSize / printResolution * 25.4).toFixed(1)}mm`
+          : `${squareSize}px`;
+        a.download = `kadence-square-${label}${cs}.svg`;
+      }
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 200);
+    } catch (e) {
+      console.error('SVG download error:', e);
+      alert('Could not generate SVG: ' + e.message);
     }
-    a.click();
-    URL.revokeObjectURL(url);
   });
 
   document.getElementById('downloadPng').addEventListener('click', async () => {
@@ -2218,12 +2225,15 @@
     }
     const a = document.createElement('a');
     a.href = offCanvas.toDataURL('image/png');
+    a.style.display = 'none';
     a.download = selectedAsset === 'logo'
       ? `kadence-logo-${PW}x${PH}.png`
       : selectedAsset === 'icon'
       ? `kadence-icon-${PW}x${PH}.png`
       : `kadence-square-${PW}x${PH}.png`;
+    document.body.appendChild(a);
     a.click();
+    setTimeout(() => document.body.removeChild(a), 200);
   });
 
   // ── PDF download (print workflow only) ───────────────────────────────────────
