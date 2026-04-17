@@ -1408,11 +1408,11 @@
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [cardW, cardH] });
 
       const frontCanvas = await renderCardToCanvas('front', SCALE);
-      pdf.addImage(frontCanvas.toDataURL('image/png'), 'PNG', 0, 0, cardW, cardH);
+      pdf.addImage(frontCanvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, cardW, cardH);
 
       pdf.addPage([cardW, cardH]);
       const backCanvas = await renderCardToCanvas('back', SCALE);
-      pdf.addImage(backCanvas.toDataURL('image/png'), 'PNG', 0, 0, cardW, cardH);
+      pdf.addImage(backCanvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, cardW, cardH);
 
       pdf.save('kadence-business-card.pdf');
     } catch (e) {
@@ -2231,7 +2231,7 @@
       const svgData = getCurrentSvg(false); // RGB hex — raster embed
       const canvas = await renderSvgToCanvas(svgData, wPx * SCALE, hPx * SCALE, '#ffffff');
       const pdf = new jsPDF({ orientation: wMm >= hMm ? 'landscape' : 'portrait', unit: 'mm', format: [wMm, hMm] });
-      pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, wMm, hMm);
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, wMm, hMm);
       const name = selectedAsset === 'logo'
         ? `kadence-logo-${wMm}x${hMm}mm.pdf`
         : selectedAsset === 'icon'
