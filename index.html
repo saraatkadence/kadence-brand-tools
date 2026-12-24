@@ -552,7 +552,7 @@
     .btn-primary[data-glass], .bc-download-btn[data-glass] { --light: 255, 60, 154; --tint: rgba(104, 10, 58, 0.66); }
     .back-btn[data-glass] { border-radius: 13px; }
 
-    /* Big tiles tilt less, and carry a wider, softer light. */
+    /* Big tiles don't tilt, and carry a wider, softer light. */
     .asset-card[data-glass] { border-radius: var(--r-panel); --tint: rgba(28, 28, 29, 0.7); }
     .asset-card[data-glass]::before {
       background:
@@ -2335,7 +2335,7 @@
       el.prepend(lens);
       if (CAN_REFRACT && lensSizes) lensSizes.observe(el);
 
-      const tilt = el.classList.contains('asset-card') ? 5 : 11;
+      const tilt = el.classList.contains('asset-card') ? 0 : 11; // tiles stay flat
       const set = (k, v) => el.style.setProperty(k, v);
       el.addEventListener('pointermove', e => {
         if (e.pointerType === 'touch') return;
