@@ -234,8 +234,8 @@
     .asset-card-desc { font-size: 0.875rem; color: var(--text-2); }
 
     #view-home { justify-content: center; gap: 44px; }
-    .home-buttons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; width: 100%; max-width: 680px; }
-    .home-buttons .asset-card-visual { height: 220px; }
+    .home-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: 100%; max-width: 1000px; }
+    .home-buttons .asset-card-visual { height: 220px; padding: 24px; }
     .home-cards { position: relative; width: 170px; height: 160px; }
     .home-cards img {
       position: absolute;
@@ -639,6 +639,34 @@
     .bc-download-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
     .bc-download-actions .bc-download-btn { flex: 1; }
 
+    /* ── Product shots ────────────────────────────────────────────────────── */
+    /* Home tile: a real capture; its own margin and shadow are part of the image. */
+    .home-shot { width: 225px; max-width: calc(75% + 36px); height: auto; margin: -24px; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .asset-card:hover .home-shot { transform: scale(1.05); }
+
+    #view-product-shots .bc-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    #view-product-shots .bc-download-btn { text-decoration: none; }
+    .shot-note { font-size: 0.875rem; }
+    .copy-chip { padding: 2px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-hover); color: var(--text); font-size: 0.875rem; font-weight: 500; }
+    .copy-chip:hover { background: var(--surface-active); }
+
+    .shot-demo { display: grid; gap: 20px; position: sticky; top: 72px; }
+    .shot-demo h3 { margin-bottom: 9px; font-size: 0.875rem; font-weight: 500; color: var(--text-2); }
+    .shot-page, .shot-stage { border-radius: 14px; overflow: hidden; }
+    .shot-page { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 34px 18px 18px; background: #f1f2f4; position: relative; }
+    .shot-page::before { content: ''; position: absolute; top: 13px; left: 18px; width: 8px; height: 8px; border-radius: 50%; background: #cfd1d5; box-shadow: 14px 0 #cfd1d5, 28px 0 #cfd1d5; }
+    .shot-item { display: block; padding: 14px 16px; border: 0; border-radius: 10px; background: #fff; color: #111315; text-align: left; box-shadow: 0 0 0 1px #e5e6e8; }
+    .shot-item.wide { grid-column: 1 / -1; }
+    .shot-item small { display: block; font-size: 0.8125rem; color: #5f6469; }
+    .shot-item strong { display: block; font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; }
+    .shot-item svg { display: block; width: 100%; margin-top: 10px; }
+    .shot-page .shot-item:hover { box-shadow: 0 0 0 2px rgba(238, 24, 129, 0.5); }
+    .shot-page .shot-item[aria-pressed="true"] { box-shadow: 0 0 0 2px #EE1881; }
+    .shot-page .shot-item:focus-visible { outline-color: #111; }
+    .shot-stage { display: grid; place-items: center; min-height: 196px; padding: 30px; background: repeating-conic-gradient(#2c2c2e 0% 25%, #1c1c1e 0% 50%) 0 0 / 20px 20px; }
+    .shot-stage .shot-item { width: 210px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3), 0 10px 26px rgba(0, 0, 0, 0.4); animation: bc-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .shot-stage .shot-item.wide { width: min(330px, 100%); }
+
     /* ── Validation ───────────────────────────────────────────────────────── */
     .input-group:has(.field-error) { background: rgba(238, 24, 129, 0.12); border-color: rgba(255, 125, 184, 0.6); }
     .field-error-msg { display: none; flex-basis: 100%; padding: 0 16px 10px; color: var(--pink-text); font-size: 0.875rem; }
@@ -646,7 +674,8 @@
 
     /* ── Smaller screens ──────────────────────────────────────────────────── */
     @media (max-width: 920px) {
-      .bc-layout { grid-template-columns: minmax(0, 1fr); }
+      .bc-layout, #view-product-shots .bc-layout { grid-template-columns: minmax(0, 1fr); }
+      .shot-demo { position: static; }
       .bc-cards-col { position: static; justify-content: center; }
     }
 
@@ -657,14 +686,14 @@
       .preview-area { min-height: 160px; }
       .asset-picker, .asset-picker.three { grid-template-columns: 1fr; }
       .asset-card-visual { height: 170px; }
+      .home-buttons { grid-template-columns: 1fr; max-width: 420px; }
+      .home-buttons .asset-card-visual { height: 190px; }
     }
 
     @media (max-width: 560px) {
       header { padding: 14px 16px; }
       main { padding: 20px 16px 48px; gap: 26px; }
       .bc-flow > .hero { margin-bottom: 26px; }
-      .home-buttons { grid-template-columns: 1fr; }
-      .home-buttons .asset-card-visual { height: 190px; }
       .step-pill:not(.active) { font-size: 0; gap: 0; padding: 7px; }
       #step1.active, #step2.active, .controls, .preview-col, .bc-form-card, .bc-download-info { padding: 18px; }
       .bc-cards-col { gap: 12px; }
@@ -726,6 +755,67 @@
         <span class="asset-card-desc">Your details, ready for the printer</span>
       </span>
     </button>
+    <button class="asset-card" onclick="showView('product-shots')">
+      <span class="asset-card-visual"><img class="home-shot" src="product-shot.png" width="711" height="434" alt=""></span>
+      <span class="asset-card-label">
+        <span class="asset-card-name">Product shots</span>
+        <span class="asset-card-desc">Chrome extension for clean captures</span>
+      </span>
+    </button>
+  </div>
+</main>
+
+<!-- ── Product shots view ─────────────────────────────────────────── -->
+<main id="view-product-shots" style="display:none">
+  <button class="back-btn" onclick="showView('home')">← Back</button>
+  <div class="bc-flow">
+    <div class="hero">
+      <h1>Product shots</h1>
+      <p>Capture any part of a web page as a clean image, ready for decks and marketing materials.</p>
+    </div>
+
+    <div class="bc-layout">
+      <div class="bc-download-info">
+        <h2>Get the Chrome extension</h2>
+        <div class="bc-download-actions">
+          <a class="bc-download-btn" href="product-img.zip" download>Download extension</a>
+        </div>
+        <ol class="bc-steps">
+          <li>
+            <p>Unzip the file</p>
+            <p>Move the folder somewhere you’ll keep it. Chrome needs it to stay there.</p>
+          </li>
+          <li>
+            <p>Add it to Chrome</p>
+            <p>Click to copy <button class="copy-chip" id="copyExtUrl" title="Copy" aria-live="polite">chrome://extensions</button> and paste it into the address bar. Turn on Developer mode. Click Load unpacked, then choose the product-img folder.</p>
+          </li>
+          <li>
+            <p>Pin it</p>
+            <p>Click the puzzle icon in Chrome’s toolbar, then the pin next to Product Img.</p>
+          </li>
+          <li>
+            <p>Take a shot</p>
+            <p>Open the page, click the extension and choose Select an element. Click any text to change it, then press Capture. You can copy or download the image.</p>
+          </li>
+        </ol>
+        <p class="shot-note">Text edits only change what you see in your browser. Replace real customer names and data before you share a shot.</p>
+      </div>
+
+      <div class="shot-demo">
+        <div>
+          <h3>Try it: pick a card</h3>
+          <div class="shot-page" id="shotPage">
+            <button class="shot-item" aria-pressed="false"><small>Desks booked</small><strong>128</strong></button>
+            <button class="shot-item" aria-pressed="false"><small>Visitors today</small><strong>24</strong></button>
+            <button class="shot-item wide" aria-pressed="true"><small>Office attendance</small><strong>76%</strong><svg viewBox="0 0 320 64" aria-hidden="true"><rect x="0" y="38" width="22" height="26" rx="4" fill="#e3e4e7"/><rect x="32.5" y="26" width="22" height="38" rx="4" fill="#e3e4e7"/><rect x="65" y="31" width="22" height="33" rx="4" fill="#e3e4e7"/><rect x="97.5" y="17" width="22" height="47" rx="4" fill="#e3e4e7"/><rect x="130" y="23" width="22" height="41" rx="4" fill="#e3e4e7"/><rect x="162.5" y="12" width="22" height="52" rx="4" fill="#e3e4e7"/><rect x="195" y="0" width="22" height="64" rx="4" fill="#EE1881"/><rect x="227.5" y="15" width="22" height="49" rx="4" fill="#e3e4e7"/><rect x="260" y="28" width="22" height="36" rx="4" fill="#e3e4e7"/><rect x="292.5" y="40" width="22" height="24" rx="4" fill="#e3e4e7"/></svg></button>
+          </div>
+        </div>
+        <div>
+          <h3>What you get, on a transparent background</h3>
+          <div class="shot-stage" id="shotStage"></div>
+        </div>
+      </div>
+    </div>
   </div>
 </main>
 
@@ -2346,6 +2436,30 @@
       });
     });
   }
+
+  // ── Product shots ───────────────────────────────────────────────────────────
+  // The demo shows the picked card on its own, as the extension would export it.
+  function pickShot(item) {
+    document.querySelectorAll('#shotPage .shot-item').forEach(el => el.setAttribute('aria-pressed', el === item));
+    const shot = document.createElement('div');
+    shot.className = item.className;
+    shot.innerHTML = item.innerHTML;
+    document.getElementById('shotStage').replaceChildren(shot);
+  }
+  document.querySelectorAll('#shotPage .shot-item').forEach(el => el.addEventListener('click', () => pickShot(el)));
+  pickShot(document.querySelector('#shotPage [aria-pressed="true"]'));
+
+  // Web pages can't link to chrome:// addresses, so offer a copy instead.
+  document.getElementById('copyExtUrl').addEventListener('click', async e => {
+    const chip = e.currentTarget, url = 'chrome://extensions';
+    try {
+      await navigator.clipboard.writeText(url);
+      chip.textContent = 'Copied';
+    } catch {
+      chip.textContent = 'Couldn’t copy, type it instead';
+    }
+    setTimeout(() => { chip.textContent = url; }, 1500);
+  });
 
   // ── Init ──────────────────────────────────────────────────────────────────────
   renderStep1();
