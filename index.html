@@ -482,8 +482,6 @@
       --gx: 78%;
       --gy: 108%;
       --rim: 205deg;
-      --rx: 0deg;
-      --ry: 0deg;
       --light: 255, 255, 255;
       --tint: rgba(30, 30, 31, 0.66);
       position: relative;
@@ -494,12 +492,10 @@
       color: #fff;
       overflow: visible;
       box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.6);
-      transform: perspective(700px) rotateX(var(--rx)) rotateY(var(--ry));
-      transition: transform 0.6s cubic-bezier(0.2, 1.5, 0.4, 1), box-shadow 0.3s;
+      transition: transform 0.2s ease-out, box-shadow 0.3s;
     }
-    [data-glass].tracking { transition-duration: 0.12s, 0.3s; transition-timing-function: ease-out; }
     [data-glass]:hover { box-shadow: 0 20px 36px -12px rgba(0, 0, 0, 0.75), 0 0 30px -10px rgba(var(--light), 0.4); }
-    [data-glass]:active { transform: perspective(700px) rotateX(var(--rx)) rotateY(var(--ry)) scale(0.965); transition-duration: 0.12s; }
+    [data-glass]:active { transform: scale(0.965); transition-duration: 0.12s; }
 
     [data-glass]::before {
       content: '';
@@ -552,14 +548,14 @@
     .btn-primary[data-glass], .bc-download-btn[data-glass] { --light: 255, 60, 154; --tint: rgba(104, 10, 58, 0.66); }
     .back-btn[data-glass] { border-radius: 13px; }
 
-    /* Big tiles don't tilt, and carry a wider, softer light. */
+    /* Big tiles carry a wider, softer light. */
     .asset-card[data-glass] { border-radius: var(--r-panel); --tint: rgba(28, 28, 29, 0.7); }
     .asset-card[data-glass]::before {
       background:
         radial-gradient(circle 190px at var(--gx) var(--gy), rgba(var(--light), 0.6), rgba(var(--light), 0.14) 50%, transparent 75%),
         radial-gradient(ellipse 34% 8% at 24% -1%, rgba(var(--light), 0.4), transparent);
     }
-    .asset-card[data-glass]:active { transform: perspective(700px) rotateX(var(--rx)) rotateY(var(--ry)) scale(0.985); }
+    .asset-card[data-glass]:active { transform: scale(0.985); }
 
     footer { text-align: center; padding: 24px; font-size: 0.8125rem; color: var(--text-3); }
 
@@ -2266,7 +2262,6 @@
   // SVG filters on a backdrop; other browsers keep the blur, light and rim.
   const GLASS_BUTTONS = '.btn, .bc-download-btn, .bc-back-edit-btn, .back-btn, .asset-card';
   const CAN_REFRACT = !!navigator.userAgentData?.brands?.some(b => b.brand === 'Chromium');
-  const CALM = matchMedia('(prefers-reduced-motion: reduce)');
   let glassCount = 0;
 
   const glassFilters = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -2335,26 +2330,19 @@
       el.prepend(lens);
       if (CAN_REFRACT && lensSizes) lensSizes.observe(el);
 
-      const tilt = el.classList.contains('asset-card') ? 0 : 11; // tiles stay flat
       const set = (k, v) => el.style.setProperty(k, v);
       el.addEventListener('pointermove', e => {
         if (e.pointerType === 'touch') return;
         const r = el.getBoundingClientRect();
         const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
         const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
-        el.classList.add('tracking');
         set('--gx', `${(x * 100).toFixed(1)}%`);
         set('--gy', `${(y * 100).toFixed(1)}%`);
         // Start the rainbow slightly before the pointer, so it straddles it.
         set('--rim', `${(Math.atan2((y - 0.5) * r.height, (x - 0.5) * r.width) * 180 / Math.PI + 90 - 38).toFixed(1)}deg`);
-        if (!CALM.matches) {
-          set('--rx', `${((0.5 - y) * tilt).toFixed(2)}deg`);
-          set('--ry', `${((x - 0.5) * tilt).toFixed(2)}deg`);
-        }
       });
       el.addEventListener('pointerleave', () => {
-        el.classList.remove('tracking');
-        ['--gx', '--gy', '--rim', '--rx', '--ry'].forEach(k => el.style.removeProperty(k));
+        ['--gx', '--gy', '--rim'].forEach(k => el.style.removeProperty(k));
       });
     });
   }
