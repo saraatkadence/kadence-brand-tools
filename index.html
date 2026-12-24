@@ -5,74 +5,159 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
-  <title>Kadence Logo Downloader</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <title>Kadence Brand Assets</title>
   <style>
+    /* ── Tokens ───────────────────────────────────────────────────────────── */
+    :root {
+      color-scheme: dark;
+      --bg: #111111;
+      --glass: rgba(32, 32, 33, 0.62);
+      --surface: rgba(255, 255, 255, 0.055);
+      --surface-hover: rgba(255, 255, 255, 0.10);
+      --surface-active: rgba(255, 255, 255, 0.17);
+      --border: rgba(255, 255, 255, 0.105);
+      --border-hover: rgba(255, 255, 255, 0.24);
+      --text: #f7f7f7;
+      --text-2: #b3b2b5;
+      --text-3: #8f8e92;
+      --pink: #EE1881;          /* brand, for marks and glows */
+      --pink-solid: #D9106F;    /* fills under white text (AA contrast) */
+      --pink-solid-hover: #E01573;
+      --pink-text: #FF7DB8;     /* pink text on dark */
+      --blur: blur(24px) saturate(160%);
+      --shadow: 0 24px 64px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --r-panel: 28px;
+      --r-tile: 20px;
+      --r-row: 14px;
+      --r-chip: 10px;
+      --row: 48px;
+    }
+
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    /* Keep room for the scrollbar so nothing shifts when a page gets longer. */
+    html { scrollbar-gutter: stable; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #f5f5f7;
-      color: #0D1013;
+      font-family: 'Inter', system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      background: var(--bg);
+      color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+      position: relative;
+      overflow-x: clip;
+    }
+
+    /* The business card's own glow, turned down, so the glass has something to blur. */
+    body::before {
+      content: '';
+      position: fixed;
+      z-index: -1;
+      top: -34vh;
+      left: 50%;
+      width: min(1100px, 130vw);
+      height: 88vh;
+      transform: translateX(-50%) rotate(-8deg);
+      border-radius: 50%;
+      background: linear-gradient(118deg, #FFF280 4%, #FF8FCB 42%, #EE1881 66%, #FFD580 100%);
+      filter: blur(120px);
+      opacity: 0.17;
+      pointer-events: none;
+    }
+
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+    :focus-visible {
+      outline: 2px solid rgba(255, 255, 255, 0.75);
+      outline-offset: 2px;
     }
 
     header {
-      background: #0D1013;
-      padding: 20px 40px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      padding: 16px 28px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: center;
     }
 
-    header svg {
-      height: 32px;
-      width: auto;
+    /* Content melts away under the header rather than hitting a hard bar. */
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 -20px;
+      z-index: -1;
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      -webkit-mask-image: linear-gradient(#000 45%, transparent);
+      mask-image: linear-gradient(#000 45%, transparent);
+      pointer-events: none;
     }
+
+    .brand-link {
+      display: flex;
+      border: 0;
+      background: none;
+      border-radius: 9px;
+    }
+
+    header svg { height: 38px; width: auto; display: block; }
 
     main {
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 60px 24px;
-      gap: 40px;
+      padding: 32px 24px 64px;
+      gap: 36px;
     }
 
-    .hero {
-      text-align: center;
-    }
+    .hero { text-align: center; }
 
     .hero h1 {
-      font-size: 2rem;
-      font-weight: 700;
-      color: #0D1013;
-      margin-bottom: 8px;
+      font-size: clamp(2.1rem, 5vw, 3.25rem);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      text-wrap: balance;
+      margin-bottom: 12px;
     }
 
     .hero p {
-      font-size: 1rem;
-      color: #555;
+      font-size: 1.02rem;
+      color: var(--text-2);
+      max-width: 54ch;
+      margin-inline: auto;
+      text-wrap: pretty;
     }
 
-    .card {
-      background: #fff;
-      border-radius: 16px;
-      width: 100%;
-      max-width: 960px;
-      box-shadow: 0 2px 20px rgba(0,0,0,0.07);
-      overflow: hidden;
+    /* ── Glass panels ─────────────────────────────────────────────────────── */
+    .card, .bc-form-card, .bc-download-info {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--r-panel);
+      -webkit-backdrop-filter: var(--blur);
+      backdrop-filter: var(--blur);
+      box-shadow: var(--shadow);
     }
+
+    .card { width: 100%; max-width: 1000px; }
 
     /* ── Step bar ─────────────────────────────────────────────────────────── */
     .step-bar {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 18px 32px;
-      border-bottom: 1px solid #f0f0f0;
+      gap: 4px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
     }
 
     .step-pill {
@@ -83,24 +168,16 @@
       border-radius: 100px;
       border: none;
       background: none;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: #bbb;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-3);
       cursor: default;
       transition: background 0.15s, color 0.15s;
     }
 
-    .step-pill.active {
-      color: #EE1881;
-      background: rgba(238,24,129,0.07);
-    }
-
-    .step-pill.done {
-      color: #0D1013;
-      cursor: pointer;
-    }
-
-    .step-pill.done:hover { background: #f5f5f5; }
+    .step-pill.active { color: var(--text); background: var(--surface-hover); }
+    .step-pill.done { color: var(--text-2); cursor: pointer; }
+    .step-pill.done:hover { background: var(--surface); color: var(--text); }
 
     .step-num {
       width: 22px;
@@ -109,816 +186,517 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.72rem;
-      font-weight: 700;
+      font-size: 0.75rem;
+      font-weight: 600;
       flex-shrink: 0;
-      background: #e8e8e8;
-      color: #888;
+      background: var(--surface-hover);
       transition: background 0.15s, color 0.15s;
     }
 
-    .step-pill.active .step-num {
-      background: #EE1881;
-      color: #fff;
-    }
+    .step-pill.active .step-num { background: #fff; color: #111; }
 
-    .step-pill.done .step-num {
-      background: #0D1013;
-      color: #fff;
-    }
-
-    .step-arrow {
-      color: #ddd;
-      font-size: 1.1rem;
-      line-height: 1;
-      user-select: none;
-    }
+    .step-arrow { color: var(--text-3); line-height: 1; user-select: none; }
 
     /* ── Step panels ──────────────────────────────────────────────────────── */
     .step-panel { display: none; }
     .step-panel.active { display: block; }
+    #step1.active, #step2.active { padding: 28px; }
+    #step3.active { display: grid; grid-template-columns: 1fr 1fr; }
 
-    #step3.active {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-    }
-
-    /* ── Step 1: Asset picker ─────────────────────────────────────────────── */
-    #step1.active {
-      padding: 48px 40px 56px;
-    }
-
-    .asset-picker {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
+    /* ── Tiles: home, asset and usage pickers ─────────────────────────────── */
+    .asset-picker { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .asset-picker.three { grid-template-columns: repeat(3, 1fr); }
 
     .asset-card {
-      border: 2px solid #ebebeb;
-      border-radius: 14px;
-      overflow: hidden;
-      background: none;
-      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: var(--r-tile);
+      background: var(--surface);
       padding: 0;
       text-align: left;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-
-    .asset-card:hover {
-      border-color: #EE1881;
-      box-shadow: 0 4px 20px rgba(238,24,129,0.13);
     }
 
     .asset-card-visual {
       width: 100%;
-      padding: 36px 32px;
+      height: 210px;
+      padding: 32px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .asset-card-visual svg {
-      max-width: 100%;
-      height: auto;
-      display: block;
-    }
+    .asset-card-visual svg { max-width: 100%; max-height: 100%; height: auto; display: block; }
+    .asset-card-visual .mark { width: 112px; border-radius: 24px; }
 
-    .asset-card-label {
-      padding: 14px 18px 18px;
-      border-top: 1px solid #ebebeb;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
+    .asset-card-label { padding: 0 20px 20px; display: flex; flex-direction: column; gap: 2px; }
+    .asset-card-name { font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
+    .asset-card-desc { font-size: 0.875rem; color: var(--text-2); }
 
-    .asset-card-name {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #0D1013;
-    }
-
-    .asset-card-desc {
-      font-size: 0.8rem;
-      color: #888;
-    }
-
-    /* ── Step 2: Controls ─────────────────────────────────────────────────── */
-    .controls {
-      padding: 40px;
-      border-right: 1px solid #f0f0f0;
-    }
-
-    .variants.icon-variants {
-      grid-template-columns: repeat(3, 1fr);
-    }
-
-    .icon-variants .variant-preview {
-      padding: 0;
-    }
-
-    .preview-col {
-      padding: 40px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      align-self: start;
-      position: sticky;
-      top: 24px;
-    }
-
-    .preview-area {
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      overflow: hidden;
-      width: 100%;
-      background-color: #f5f5f7;
-      background-image: none;
-      transition: background 0.2s;
-    }
-
-    .preview-area.transparent {
-      background-color: transparent;
-      background-image: repeating-conic-gradient(#ccc 0% 25%, #f5f5f7 0% 50%);
-      background-size: 20px 20px;
-    }
-
-    .preview-area.icon-mode {
-      background-color: #f5f5f7;
-      background-image: none;
-      border: 4px solid #e0e0e0;
-      padding: 0;
-    }
-
-    #preview svg {
-      max-width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    .section-label {
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #888;
-      margin-bottom: 12px;
-    }
-
-    .presets {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 28px;
-    }
-
-    .preset-btn {
-      padding: 7px 14px;
+    #view-home { justify-content: center; gap: 44px; }
+    .home-buttons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; width: 100%; max-width: 680px; }
+    .home-buttons .asset-card-visual { height: 220px; }
+    .home-cards { position: relative; width: 170px; height: 160px; }
+    .home-cards img {
+      position: absolute;
+      top: 6px;
+      height: 148px;
+      width: auto;
       border-radius: 8px;
-      border: 1.5px solid #e0e0e0;
-      background: transparent;
-      font-size: 0.82rem;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .home-cards img:first-child { left: 58px; transform: rotate(8deg); }
+    .home-cards img:last-child { left: 14px; transform: rotate(-6deg); }
+    .asset-card:hover .home-cards img:first-child { transform: translateX(10px) rotate(12deg); }
+    .asset-card:hover .home-cards img:last-child { transform: translateX(-8px) rotate(-9deg); }
+
+    .step2-header { margin-bottom: 22px; }
+    .step2-header h2 { font-size: 1.2rem; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 2px; }
+    .step2-header p { color: var(--text-2); }
+
+    /* ── Controls ─────────────────────────────────────────────────────────── */
+    .controls { padding: 28px; border-right: 1px solid var(--border); min-width: 0; }
+
+    .section-label { font-size: 0.875rem; font-weight: 500; color: var(--text-2); margin-bottom: 10px; }
+
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 26px; }
+
+    .preset-btn, .corner-btn {
+      min-height: 36px;
+      padding: 6px 13px;
+      border-radius: var(--r-chip);
+      border: 1px solid transparent;
+      background: var(--surface);
+      font-size: 0.875rem;
       font-weight: 500;
-      color: #0D1013;
-      cursor: pointer;
+      color: var(--text-2);
       transition: border-color 0.15s, background 0.15s, color 0.15s;
     }
 
-    .preset-btn:hover {
-      border-color: #EE1881;
-      color: #EE1881;
-    }
-
-    .preset-btn.active {
-      border-color: #EE1881;
-      background: #EE1881;
+    .corner-btn { background: transparent; }
+    .preset-btn:hover, .corner-btn:hover { background: var(--surface-hover); color: var(--text); }
+    .preset-btn.active, .corner-btn.active {
+      background: var(--surface-active);
+      border-color: var(--border);
       color: #fff;
     }
 
-    .size-inputs {
+    /* Rows: label on the left, value or control on the right. */
+    .input-group, .bg-row, .option-row {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 28px;
+      flex-wrap: wrap;
+      min-height: var(--row);
+      border-radius: var(--r-row);
+      background: var(--surface);
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s;
     }
 
-    .input-group {
-      flex: 1;
-    }
+    .bg-row, .option-row { gap: 4px; padding: 5px 6px 5px 16px; margin-bottom: 8px; }
+    .bg-row { gap: 10px; padding-right: 14px; }
+    .bg-row label, .option-row label { margin-right: auto; font-size: 0.9375rem; font-weight: 500; color: var(--text-2); }
+    .bg-row:has(.corner-btn) { gap: 4px; padding-right: 6px; }
 
-    .input-group label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: #555;
-      margin-bottom: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
+    .input-group { flex: 1; min-width: 0; }
+    .input-group:hover { background: var(--surface-hover); }
+    .input-group:focus-within { background: var(--surface-hover); border-color: var(--border-hover); }
+    .input-group label { padding-left: 16px; font-size: 0.9375rem; font-weight: 500; color: var(--text-2); white-space: nowrap; }
 
     .input-group input {
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 8px;
-      border: 1.5px solid #e0e0e0;
+      flex: 1;
+      min-width: 0;
+      height: calc(var(--row) - 2px);
+      padding: 0 16px;
+      border: 0;
+      background: none;
       font-size: 1rem;
-      color: #0D1013;
+      text-align: right;
+      color: var(--text);
       outline: none;
-      transition: border-color 0.15s;
+      appearance: textfield;
+      -moz-appearance: textfield;
     }
 
-    .input-group input:focus {
-      border-color: #EE1881;
+    .input-group input::-webkit-inner-spin-button { -webkit-appearance: none; }
+    .input-group input::placeholder { color: var(--text-3); }
+    .input-group input:-webkit-autofill {
+      -webkit-text-fill-color: var(--text);
+      transition: background-color 99999s;
     }
+
+    .size-inputs { display: flex; align-items: center; gap: 8px; margin-bottom: 26px; }
 
     .lock-btn {
-      background: none;
-      border: 1.5px solid #e0e0e0;
-      border-radius: 8px;
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      margin-top: 22px;
       flex-shrink: 0;
-      transition: border-color 0.15s, background 0.15s;
-      color: #888;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: none;
+      color: var(--text-3);
+      transition: background 0.15s, color 0.15s;
     }
 
-    .lock-btn.locked {
-      border-color: #EE1881;
-      background: #fff0f6;
-      color: #EE1881;
-    }
+    .lock-btn:hover { background: var(--surface); color: var(--text); }
+    .lock-btn.locked { background: var(--surface-active); border-color: var(--border); color: #fff; }
+    .lock-btn svg { width: 16px; height: 16px; }
 
-    .lock-btn svg {
-      width: 16px;
-      height: 16px;
-    }
-
-
-    .variants {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 28px;
-    }
+    .variants { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 26px; }
+    .variants.icon-variants { grid-template-columns: repeat(3, 1fr); }
 
     .variant-btn {
-      border: 2px solid #e8e8e8;
-      border-radius: 12px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
       overflow: hidden;
-      cursor: pointer;
       padding: 0;
-      background: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
+      background: var(--surface);
       text-align: left;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
 
-    .variant-btn:hover { border-color: #EE1881; }
+    .variant-btn:hover { border-color: var(--border-hover); }
+    .variant-btn.active { border-color: #fff; box-shadow: 0 0 0 1px #fff; }
+    .variant-btn.active .variant-label { color: #fff; }
 
-    .variant-btn.active {
-      border-color: #EE1881;
-      box-shadow: 0 0 0 3px rgba(238, 24, 129, 0.18);
-    }
-
-    .variant-preview {
-      width: 100%;
-      padding: 14px 16px;
-      box-sizing: border-box;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .variant-preview svg {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    .variant-label {
-      font-size: 0.72rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #555;
-      padding: 6px 10px 8px;
-      background: #fff;
-      border-top: 1px solid #e8e8e8;
-      display: block;
-    }
-
-    .bg-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-
-    .bg-row label {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: #555;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      white-space: nowrap;
-    }
+    .variant-preview { width: 100%; padding: 18px; display: flex; align-items: center; justify-content: center; }
+    .icon-variants .variant-preview { padding: 0; }
+    .variant-preview svg { width: 100%; height: auto; display: block; }
+    .variant-label { display: block; padding: 8px 12px 10px; font-size: 0.8125rem; font-weight: 500; color: var(--text-2); }
 
     .swatch-btn {
-      width: 32px;
-      height: 32px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
-      border: 2px solid transparent;
-      cursor: pointer;
-      transition: transform 0.1s, box-shadow 0.15s;
+      border: 1px solid rgba(255, 255, 255, 0.28);
       flex-shrink: 0;
-      outline: none;
       padding: 0;
       position: relative;
       overflow: hidden;
+      transition: transform 0.15s, box-shadow 0.15s;
     }
 
-    .swatch-btn:hover { transform: scale(1.12); }
-
-    .swatch-btn.active {
-      box-shadow: 0 0 0 2px #fff, 0 0 0 4px #EE1881;
-    }
-
-    .swatch-btn.unavailable {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
+    .swatch-btn:hover { transform: scale(1.1); }
+    .swatch-btn.active { box-shadow: 0 0 0 2px #29292a, 0 0 0 4px #fff; }
+    .swatch-btn.unavailable { opacity: 0.4; cursor: not-allowed; }
     .swatch-btn.unavailable:hover { transform: none; }
-
     .swatch-btn.unavailable::after {
       content: '';
       position: absolute;
       left: 50%;
       top: 50%;
       width: 140%;
-      height: 2.5px;
+      height: 2px;
       background: #fff;
-      box-shadow: 0 0 0 1px rgba(0,0,0,0.45);
-      border-radius: 2px;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
       transform: translate(-50%, -50%) rotate(-45deg);
-      pointer-events: none;
     }
 
-    .swatch-white {
-      background: #ffffff;
-      box-shadow: inset 0 0 0 1.5px #ddd;
-    }
-
-    .swatch-white.active {
-      box-shadow: inset 0 0 0 1.5px #ddd, 0 0 0 2px #fff, 0 0 0 4px #EE1881;
-    }
-
+    .swatch-white { background: #fff; }
     .swatch-pink { background: #EE1881; }
     .swatch-black { background: #0D1013; }
+    .swatch-transparent { background: repeating-conic-gradient(#aaa 0% 25%, #fff 0% 50%) 0 0 / 10px 10px; }
 
-    .swatch-transparent {
-      background-image: repeating-conic-gradient(#ccc 0% 25%, #fff 0% 50%);
-      background-size: 10px 10px;
-    }
+    .print-note { font-size: 0.875rem; color: var(--text-2); padding: 8px 4px 0; text-wrap: pretty; }
+    .divider { border: none; border-top: 1px solid var(--border); margin: 26px 0; }
 
-
-    .actions {
+    /* ── Preview column ───────────────────────────────────────────────────── */
+    .preview-col {
+      padding: 28px;
       display: flex;
-      gap: 12px;
+      flex-direction: column;
+      gap: 18px;
+      align-self: start;
+      position: sticky;
+      top: 72px;
+      min-width: 0;
     }
 
-    .btn {
-      flex: 1;
-      padding: 13px 20px;
-      border-radius: 10px;
-      border: none;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.15s, transform 0.1s;
+    .preview-area {
+      --check-a: #d9d9db;
+      --check-b: #f5f5f7;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      width: 100%;
+      min-height: 200px;
+      padding: 28px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: var(--r-tile);
+      background-color: #f5f5f7;
+      transition: background-color 0.2s;
     }
 
-    .btn:active { transform: scale(0.98); }
+    /* The checkerboard flips so white artwork stays visible on "no background". */
+    .preview-area.on-dark { --check-a: #2c2c2e; --check-b: #1c1c1e; }
+    .preview-area.transparent { background: repeating-conic-gradient(var(--check-a) 0% 25%, var(--check-b) 0% 50%) 0 0 / 20px 20px; }
+    .preview-area.icon-mode { padding: 0; }
+    #preview { width: 100%; display: flex; justify-content: center; }
+    #preview svg { max-width: 100%; height: auto; display: block; }
 
-    .btn-primary {
-      background: #EE1881;
-      color: #fff;
-    }
-
-    .btn-secondary {
-      background: #0D1013;
-      color: #fff;
-    }
-
-    .btn:hover { opacity: 0.88; }
-
-    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
-
-    .corner-btn {
-      padding: 7px 16px;
-      border-radius: 100px;
-      border: 1.5px solid #e0e0e0;
-      background: transparent;
-      font-size: 0.82rem;
-      font-weight: 500;
-      color: #0D1013;
-      cursor: pointer;
-      transition: border-color 0.15s, background 0.15s, color 0.15s;
-    }
-
-    .corner-btn:hover:not(.active) {
-      border-color: #EE1881;
-      color: #EE1881;
-    }
-
-    .corner-btn.active {
-      border-color: #EE1881;
-      background: #EE1881;
-      color: #fff;
-    }
-
-    /* ── Step 2 ───────────────────────────────────────────────────────────── */
-    #step2.active { padding: 48px 40px 56px; }
-
-    .step2-header { margin-bottom: 28px; }
-    .step2-header h2 { font-size: 1.15rem; font-weight: 700; color: #0D1013; margin-bottom: 4px; }
-    .step2-header p  { font-size: 0.88rem; color: #888; }
-
-    /* ── Format hint ──────────────────────────────────────────────────────── */
-    .format-hint-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .format-hint-label {
-      font-size: 0.72rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #aaa;
-      white-space: nowrap;
-    }
-
-    .format-tags { display: flex; gap: 6px; flex-wrap: wrap; }
-
+    .format-hint-row { display: flex; align-items: center; gap: 10px; }
+    .format-hint-label { font-size: 0.875rem; color: var(--text-2); }
+    .format-tags { display: flex; gap: 6px; }
     .format-tag {
+      padding: 2px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-2);
+    }
+    .format-tag.primary { color: #fff; background: var(--surface-active); }
+
+    /* ── Buttons ──────────────────────────────────────────────────────────── */
+    .actions { display: flex; gap: 8px; }
+
+    .btn, .bc-download-btn, .back-btn, .bc-back-edit-btn {
       display: inline-flex;
       align-items: center;
-      padding: 3px 10px;
-      border-radius: 100px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      background: #f0f0f0;
-      color: #666;
-      letter-spacing: 0.04em;
-    }
-
-    .format-tag.primary {
-      background: rgba(238,24,129,0.1);
-      color: #EE1881;
-    }
-
-    /* ── Print output options ─────────────────────────────────────────────── */
-    .option-row {
-      display: flex;
-      align-items: center;
+      justify-content: center;
       gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .option-row label {
-      font-size: 0.78rem;
+      min-height: 50px;
+      padding: 0 24px;
+      font-size: 0.9375rem;
       font-weight: 600;
-      color: #555;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
       white-space: nowrap;
-      min-width: 96px;
     }
 
-    .print-note {
-      font-size: 0.75rem;
-      color: #888;
-      line-height: 1.55;
-      padding: 10px 14px;
-      background: #f9f9f9;
-      border-radius: 8px;
-      border-left: 3px solid #e8e8e8;
-      margin-top: 4px;
-    }
+    .btn { flex: 1; min-width: 0; }
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .btn:disabled, .bc-download-btn:disabled { color: rgba(255, 255, 255, 0.6); cursor: progress; }
 
-    .divider {
-      border: none;
-      border-top: 1px solid #f0f0f0;
-      margin: 28px 0;
-    }
+    .back-btn { align-self: flex-start; min-height: 40px; padding: 0 16px; font-size: 0.875rem; font-weight: 500; }
 
-    footer {
-      text-align: center;
-      padding: 24px;
-      font-size: 0.82rem;
-      color: #aaa;
-    }
-
-    canvas { display: none; }
-
-    /* ── Business Card ────────────────────────────────────────────────────── */
-    #view-business-card { padding: 60px 24px; gap: 40px; }
-
-    .bc-layout {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 40px;
-      width: 100%;
-      max-width: 860px;
-      align-items: start;
-    }
-
-    .bc-form-card {
-      background: #fff;
-      border-radius: 16px;
-      padding: 36px;
-      box-shadow: 0 2px 20px rgba(0,0,0,0.07);
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-
-    .bc-form-card h2 { font-size: 1.1rem; font-weight: 700; color: #0D1013; }
-
-    .bc-cards-col {
-      display: flex;
-      flex-direction: row;
-      gap: 16px;
-      position: sticky;
-      top: 24px;
-      align-items: flex-start;
-    }
-
-    .bc-card-wrap { display: flex; flex-direction: column; gap: 7px; }
-
-    .bc-card-label {
-      font-size: 0.72rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #888;
-    }
-
-    .bc-card {
-      width: 200px;
-      height: 299px;
-      border-radius: 8px;
-      overflow: hidden;
-      box-shadow: 0 6px 28px rgba(0,0,0,0.15);
+    /* ── Liquid glass buttons ─────────────────────────────────────────────────
+       Three layers under the label: coloured light (::before), a lens that blurs
+       and bends that light (.glass-lens, filter built in glassify()), and a thin
+       prismatic rim. The light and rim follow the pointer. */
+    [data-glass] {
+      --gx: 78%;
+      --gy: 108%;
+      --rim: 205deg;
+      --rx: 0deg;
+      --ry: 0deg;
+      --light: 255, 255, 255;
+      --tint: rgba(30, 30, 31, 0.66);
       position: relative;
-      flex-shrink: 0;
+      z-index: 0;
+      border: 0;
+      border-radius: 17px;
+      background: none;
+      color: #fff;
+      overflow: visible;
+      box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.6);
+      transform: perspective(700px) rotateX(var(--rx)) rotateY(var(--ry));
+      transition: transform 0.6s cubic-bezier(0.2, 1.5, 0.4, 1), box-shadow 0.3s;
     }
+    [data-glass].tracking { transition-duration: 0.12s, 0.3s; transition-timing-function: ease-out; }
+    [data-glass]:hover { box-shadow: 0 20px 36px -12px rgba(0, 0, 0, 0.75), 0 0 30px -10px rgba(var(--light), 0.4); }
+    [data-glass]:active { transform: perspective(700px) rotateX(var(--rx)) rotateY(var(--ry)) scale(0.965); transition-duration: 0.12s; }
 
-    .bc-card img {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    /* Text overlay on front card — positions derived from SVG text elements scaled 280/190 */
-    .bc-text-overlay {
+    [data-glass]::before {
+      content: '';
       position: absolute;
-      top: 0; left: 0; right: 0; bottom: 0;
+      inset: 1px;
+      z-index: -2;
+      border-radius: inherit;
+      background:
+        radial-gradient(circle 5.5em at var(--gx) var(--gy), rgba(var(--light), 0.95), rgba(var(--light), 0.25) 45%, transparent 72%),
+        radial-gradient(ellipse 34% 26% at 24% -4%, rgba(var(--light), 0.55), transparent);
+      opacity: 0.5;
+      transition: opacity 0.35s;
+    }
+    [data-glass]:hover::before, [data-glass]:focus-visible::before { opacity: 1; }
+
+    .glass-lens {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      overflow: hidden;
+      background: var(--tint);
+      -webkit-backdrop-filter: blur(5px) saturate(1.7);
+      backdrop-filter: blur(5px) saturate(1.7);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.34),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+        inset 0 -10px 18px -12px rgba(var(--light), 0.35);
       pointer-events: none;
     }
 
-    .bc-info-name {
+    .glass-lens::after {
+      content: '';
       position: absolute;
-      top: 172px;
-      left: 32px;
-      right: 12px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #000;
-      font-family: 'Inter', sans-serif;
-      line-height: 1;
-      white-space: nowrap;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.75px;
+      background: conic-gradient(from var(--rim),
+        #ffffffcc, #8fb8ff 16deg, #6fe0d0 27deg, #ffe08a 38deg, #ff9a6b 48deg, #ff6fb4 58deg, #ffffff00 88deg,
+        #ffffff00 176deg, #ffffff70 200deg, #a9c8ff88 212deg, #ffd9a088 224deg, #ffffff00 250deg,
+        #ffffff00 330deg, #ffffffcc);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+      opacity: 0.6;
+      transition: opacity 0.35s;
+    }
+    [data-glass]:hover .glass-lens::after, [data-glass]:focus-visible .glass-lens::after { opacity: 1; }
+
+    .btn-primary[data-glass], .bc-download-btn[data-glass] { --light: 255, 60, 154; --tint: rgba(104, 10, 58, 0.66); }
+    .back-btn[data-glass] { border-radius: 13px; }
+
+    /* Big tiles tilt less, and carry a wider, softer light. */
+    .asset-card[data-glass] { border-radius: var(--r-panel); --tint: rgba(28, 28, 29, 0.7); }
+    .asset-card[data-glass]::before {
+      background:
+        radial-gradient(circle 190px at var(--gx) var(--gy), rgba(var(--light), 0.6), rgba(var(--light), 0.14) 50%, transparent 75%),
+        radial-gradient(ellipse 34% 8% at 24% -1%, rgba(var(--light), 0.4), transparent);
+    }
+    .asset-card[data-glass]:active { transform: perspective(700px) rotateX(var(--rx)) rotateY(var(--ry)) scale(0.985); }
+
+    footer { text-align: center; padding: 24px; font-size: 0.8125rem; color: var(--text-3); }
+
+    #canvas { display: none; }
+
+    /* ── Business card ────────────────────────────────────────────────────── */
+    .bc-flow { width: 100%; max-width: 1000px; }
+    .bc-flow > .hero { margin-bottom: 36px; }
+    .bc-step { animation: bc-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    @keyframes bc-in { from { opacity: 0; transform: translateY(8px); } }
+
+    .bc-layout { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 36px; align-items: start; }
+
+    .bc-form-card { padding: 24px; display: flex; flex-direction: column; gap: 8px; }
+    .bc-form-card h2 { font-size: 1.2rem; font-weight: 600; letter-spacing: -0.015em; margin: 2px 4px 10px; }
+    .bc-form-card .input-group { flex: none; }
+    .bc-email-domain { padding-right: 16px; font-size: 1rem; color: var(--text-2); }
+    .input-group input#bc-email { padding-right: 0; }
+    .req { color: var(--pink-text); }
+
+    .bc-cards-col { display: flex; gap: 16px; position: sticky; top: 72px; }
+    .bc-card-wrap { display: flex; flex-direction: column; gap: 9px; }
+    .bc-card-label { font-size: 0.875rem; font-weight: 500; color: var(--text-2); }
+
+    .bc-card {
+      width: 220px;
+      aspect-ratio: 190 / 284;
+      border-radius: 14px;
       overflow: hidden;
+      position: relative;
+      box-shadow: 0 18px 28px -14px rgba(0, 0, 0, 0.75);
     }
+    .bc-card img { width: 100%; height: 100%; display: block; }
 
-    .bc-info-title {
-      position: absolute;
-      top: 186px;
-      left: 32px;
-      right: 12px;
-      font-size: 7px;
-      font-weight: 400;
-      color: #000;
-      font-family: 'Inter', sans-serif;
-      line-height: 1;
-      white-space: nowrap;
-      overflow: hidden;
-    }
+    /* Type sits in the artwork's own units; the PDF export reads it from here. */
+    .bc-text { position: absolute; inset: 0; width: 100%; height: 100%; font-family: 'Inter', sans-serif; fill: #000; }
 
-    .bc-info-email {
-      position: absolute;
-      top: 233px;
-      left: 32px;
-      right: 12px;
-      font-size: 9px;
-      font-weight: 400;
-      color: #000;
-      font-family: 'Inter', sans-serif;
-      line-height: 1;
-    }
-
-    .bc-info-phone {
-      position: absolute;
-      top: 245px;
-      left: 32px;
-      right: 12px;
-      font-size: 9px;
-      font-weight: 400;
-      color: #000;
-      font-family: 'Inter', sans-serif;
-      line-height: 1;
-    }
-
-    .bc-info-website {
-      position: absolute;
-      top: 258px;
-      left: 32px;
-      font-size: 9px;
-      font-weight: 400;
-      color: #000;
-      font-family: 'Inter', sans-serif;
-      line-height: 1;
-    }
-
-    /* Phone input row */
-    .bc-phone-row {
-      display: flex;
-      gap: 8px;
-      align-items: stretch;
-    }
+    .bc-phone-row { flex: 1; display: flex; align-items: center; justify-content: flex-end; min-width: 0; }
+    .bc-phone-row input { flex: 0 1 11.5em; padding-left: 8px; }
     .bc-country-select {
-      flex: 0 0 auto;
       appearance: none;
-      background: #f5f5f7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23555' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;
-      border: 1.5px solid #e0e0e0;
-      border-radius: 10px;
-      padding: 0 32px 0 12px;
-      font-size: 0.88rem;
-      color: #0D1013;
+      height: 34px;
+      padding: 0 28px 0 11px;
+      border: 1px solid transparent;
+      border-radius: var(--r-chip);
+      background: var(--surface-hover) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23b3b2b5' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center / 10px;
+      font-size: 0.9375rem;
       cursor: pointer;
-      height: 46px;
-      min-width: 110px;
-      font-family: inherit;
     }
-    .bc-country-select:focus { outline: none; border-color: #EE1881; }
-    .bc-phone-number-input { flex: 1; }
+    .bc-country-select:hover { background-color: var(--surface-active); }
+    .bc-country-select option { background: #2a2a2a; color: #f7f7f7; }
 
-    /* Step 2 — download */
-    .bc-step { width: 100%; max-width: 860px; }
-    .bc-download-layout {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 32px;
-    }
-    .bc-download-card-row {
-      display: flex;
-      gap: 24px;
-      align-items: flex-start;
-    }
-    /* download step cards keep the same 200×299px size as edit step */
-    .bc-download-info {
-      background: #fff;
-      border-radius: 16px;
-      padding: 32px 36px;
-      box-shadow: 0 2px 20px rgba(0,0,0,0.07);
-      max-width: 500px;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
+    .bc-form-card .bc-download-btn { align-self: flex-end; margin-top: 12px; }
+
+    .bc-download-info { padding: 28px; display: flex; flex-direction: column; gap: 16px; }
+    .bc-download-info h2 { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.02em; }
+    .bc-download-info p { color: var(--text-2); text-wrap: pretty; }
+    .bc-download-info a { color: var(--text); text-underline-offset: 3px; }
+
+    .bc-steps { list-style: none; counter-reset: step; display: grid; gap: 18px; border-top: 1px solid var(--border); padding-top: 20px; }
+    .bc-steps > li { counter-increment: step; display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 12px; }
+    .bc-steps > li::before {
+      content: counter(step);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--surface-active);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 24px;
       text-align: center;
     }
-    .bc-download-info h2 { font-size: 1.3rem; font-weight: 700; color: #0D1013; }
-    .bc-download-info p { font-size: 0.9rem; color: #555; line-height: 1.6; }
-    .bc-download-info .print-link { color: #EE1881; font-weight: 600; }
-    .bc-download-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      background: #EE1881;
-      color: #fff;
-      border: none;
-      border-radius: 50px;
-      padding: 14px 32px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: inherit;
-      transition: background 0.2s;
-    }
-    .bc-download-btn:hover { background: #d4166f; }
-    .bc-back-edit-btn {
-      background: none;
-      border: 1.5px solid #ddd;
-      border-radius: 50px;
-      padding: 10px 24px;
-      font-size: 0.88rem;
-      font-weight: 500;
-      color: #555;
-      cursor: pointer;
-      font-family: inherit;
-      transition: border-color 0.2s, color 0.2s;
-    }
-    .bc-back-edit-btn:hover { border-color: #999; color: #333; }
+    .bc-steps > li > * { grid-column: 2; }
+    .bc-steps > li > p:first-child { color: var(--text); font-weight: 500; }
 
-    /* ── Field validation errors ──────────────────────────────────────────── */
-    .input-group input.field-error {
-      border-color: #EE1881 !important;
-      background: #fff8fa;
-    }
-    .field-error-msg {
-      display: none;
-      color: #EE1881;
-      font-size: 0.75rem;
-      margin-top: 4px;
-    }
+    .bc-spec { display: grid; gap: 1px; margin-top: 10px; border-radius: var(--r-row); overflow: hidden; }
+    .bc-spec div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 14px; background: var(--surface); }
+    .bc-spec dt { color: var(--text-2); }
+    .bc-spec dd { text-align: right; font-weight: 500; }
+
+    .bc-download-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .bc-download-actions .bc-download-btn { flex: 1; }
+
+    /* ── Validation ───────────────────────────────────────────────────────── */
+    .input-group:has(.field-error) { background: rgba(238, 24, 129, 0.12); border-color: rgba(255, 125, 184, 0.6); }
+    .field-error-msg { display: none; flex-basis: 100%; padding: 0 16px 10px; color: var(--pink-text); font-size: 0.875rem; }
     .field-error-msg.visible { display: block; }
 
-    /* ── Homepage ─────────────────────────────────────────────────────────── */
-    #view-home {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 48px;
-      padding: 60px 24px;
+    /* ── Smaller screens ──────────────────────────────────────────────────── */
+    @media (max-width: 920px) {
+      .bc-layout { grid-template-columns: minmax(0, 1fr); }
+      .bc-cards-col { position: static; justify-content: center; }
     }
 
-    .home-buttons {
-      display: flex;
-      gap: 20px;
-      flex-wrap: wrap;
-      justify-content: center;
+    @media (max-width: 760px) {
+      #step3.active { grid-template-columns: minmax(0, 1fr); }
+      .controls { order: 2; border-right: 0; border-top: 1px solid var(--border); }
+      .preview-col { position: static; }
+      .preview-area { min-height: 160px; }
+      .asset-picker, .asset-picker.three { grid-template-columns: 1fr; }
+      .asset-card-visual { height: 170px; }
     }
 
-    .home-btn {
-      padding: 20px 40px;
-      border-radius: 14px;
-      border: 2px solid #e0e0e0;
-      background: #fff;
-      font-size: 1rem;
-      font-weight: 600;
-      color: #0D1013;
-      cursor: pointer;
-      transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    @media (max-width: 560px) {
+      header { padding: 14px 16px; }
+      main { padding: 20px 16px 48px; gap: 26px; }
+      .bc-flow > .hero { margin-bottom: 26px; }
+      .home-buttons { grid-template-columns: 1fr; }
+      .home-buttons .asset-card-visual { height: 190px; }
+      .step-pill:not(.active) { font-size: 0; gap: 0; padding: 7px; }
+      #step1.active, #step2.active, .controls, .preview-col, .bc-form-card, .bc-download-info { padding: 18px; }
+      .bc-cards-col { gap: 12px; }
+      .bc-card-wrap { flex: 0 1 220px; min-width: 0; }
+      .bc-card { width: 100%; }
+      .actions .btn { padding: 0 12px; gap: 6px; }
+      .size-inputs:has(.lock-btn) { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+      .size-inputs .lock-btn { grid-column: 2; grid-row: 1 / span 2; }
+      .size-inputs .input-group { grid-column: 1; }
+      .input-group input { padding-left: 8px; }
+      .input-group input#bc-email { padding-left: 4px; font-size: 0.9375rem; }
+      .bc-email-domain { padding-right: 14px; font-size: 0.9375rem; }
     }
 
-    .home-btn:hover {
-      border-color: #EE1881;
-      box-shadow: 0 4px 20px rgba(238,24,129,0.13);
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
     }
 
-    .home-btn:active { transform: scale(0.98); }
-
-    /* ── Back button ──────────────────────────────────────────────────────── */
-    .back-btn {
-      align-self: flex-start;
-      padding: 7px 16px;
-      border-radius: 100px;
-      border: 1.5px solid #e0e0e0;
-      background: transparent;
-      font-size: 0.82rem;
-      font-weight: 500;
-      color: #0D1013;
-      cursor: pointer;
-      transition: border-color 0.15s, color 0.15s;
+    @media (prefers-reduced-transparency: reduce) {
+      :root { --glass: #202021; --blur: none; }
     }
-
-    .back-btn:hover { border-color: #EE1881; color: #EE1881; }
   </style>
 </head>
 <body>
 
 <header>
-  <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <button class="brand-link" onclick="showView('home')" aria-label="Kadence tools home">
+  <svg aria-hidden="true" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect width="120" height="120" rx="24" fill="#EE1881"/>
     <path d="M13.9347 50.7566C13.9347 48.0528 16.0505 45.8613 18.6606 45.8613H26.931C29.5411 45.8613 31.657 48.0528 31.657 50.7566C31.657 53.46 29.5411 55.6515 26.931 55.6515H18.6606C16.0505 55.6515 13.9347 53.46 13.9347 50.7566Z" fill="white"/>
     <path d="M13.9347 82.5744C13.9347 79.871 16.0505 77.6792 18.6606 77.6792H39.9272C42.5372 77.6792 44.6533 79.871 44.6533 82.5744C44.6533 85.2779 42.5372 87.4693 39.9272 87.4693H18.6606C16.0505 87.4693 13.9347 85.2779 13.9347 82.5744Z" fill="white"/>
@@ -927,17 +705,31 @@
     <path d="M47.0171 82.5744C47.0171 79.871 49.1332 77.6792 51.7432 77.6792H55.2877C57.8977 77.6792 60.0135 79.871 60.0135 82.5744C60.0135 85.2779 57.8977 87.4693 55.2877 87.4693H51.7432C49.1332 87.4693 47.0171 85.2779 47.0171 82.5744Z" fill="white"/>
     <path d="M74.191 35.4594C74.191 33.7699 72.8685 32.4 71.2373 32.4H65.3298C63.6986 32.4 62.376 33.7699 62.376 35.4594V84.4097C62.376 86.0996 63.6986 87.4692 65.3298 87.4692H71.2373C72.8685 87.4692 74.191 86.0996 74.191 84.4097V62.707L89.9631 86.1587C90.5157 86.9799 91.4206 87.4692 92.3868 87.4692H99.5854C101.972 87.4692 103.373 84.6895 102.009 82.6611L86.42 59.4817L101.397 37.208C102.761 35.1796 101.36 32.4 98.9735 32.4H91.7743C90.8081 32.4 89.9028 32.8896 89.3506 33.7108L74.191 56.2557V35.4594Z" fill="white"/>
   </svg>
+  </button>
 </header>
 
 <!-- ── Home view ─────────────────────────────────────────────────── -->
 <main id="view-home">
   <div class="hero">
-    <h1>Kadence</h1>
-    <p>Internal tools</p>
+    <h1>What do you need today?</h1>
   </div>
   <div class="home-buttons">
-    <button class="home-btn" onclick="showView('brand-assets')">Brand Assets</button>
-    <button class="home-btn" onclick="showView('business-card')">Business Card</button>
+    <button class="asset-card" onclick="showView('brand-assets')">
+      <span class="asset-card-visual" id="homeLogo"></span>
+      <span class="asset-card-label">
+        <span class="asset-card-name">Brand assets</span>
+        <span class="asset-card-desc">Logo, app icon and square mark</span>
+      </span>
+    </button>
+    <button class="asset-card" onclick="showView('business-card')">
+      <span class="asset-card-visual">
+        <span class="home-cards"><img src="back.svg" alt=""><img src="front.svg" alt=""></span>
+      </span>
+      <span class="asset-card-label">
+        <span class="asset-card-name">Business card</span>
+        <span class="asset-card-desc">Your details, ready for the printer</span>
+      </span>
+    </button>
   </div>
 </main>
 
@@ -986,15 +778,15 @@
         <div class="actions">
           <button class="btn btn-primary" id="downloadSvg">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Download SVG
+            <span class="btn-label">Download SVG</span>
           </button>
           <button class="btn btn-secondary" id="downloadPng">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Download PNG
+            <span class="btn-label">Download PNG</span>
           </button>
           <button class="btn btn-primary" id="downloadPdf" style="display:none">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Download PDF
+            <span class="btn-label">Download PDF</span>
           </button>
         </div>
       </div>
@@ -1007,38 +799,40 @@
 <main id="view-business-card" style="display:none">
   <button class="back-btn" onclick="showView('home')">← Back</button>
 
-  <!-- Step 1: Edit -->
-  <div id="bc-step1" class="bc-step">
-    <div class="hero">
-      <h1>Business Card</h1>
-      <p>Fill in your details to preview your card.</p>
+  <!-- One layout for both steps: the preview stays put, only the panel changes -->
+  <div class="bc-flow">
+    <div class="hero" aria-live="polite">
+      <h1 id="bc-heading">Business card</h1>
+      <p id="bc-intro">Fill in your details to preview your card.</p>
     </div>
 
     <div class="bc-layout">
 
-      <!-- Form -->
-      <div class="bc-form-card">
+      <div>
+      <!-- Step 1: details -->
+      <div class="bc-form-card bc-step" id="bc-step1">
         <h2>Your details</h2>
 
         <div class="input-group">
-          <label>Name <span style="color:#EE1881">*</span></label>
-          <input type="text" id="bc-name" placeholder="John Smith" oninput="clearError('bc-name');updateCard()">
+          <label for="bc-name">Name <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="bc-name" required aria-describedby="err-bc-name" autocomplete="name" placeholder="John Smith" oninput="clearError('bc-name');updateCard()">
           <span class="field-error-msg" id="err-bc-name">Please enter your name</span>
         </div>
         <div class="input-group">
-          <label>Job Position <span style="color:#EE1881">*</span></label>
-          <input type="text" id="bc-title" placeholder="Job Title" oninput="clearError('bc-title');updateCard()">
-          <span class="field-error-msg" id="err-bc-title">Please enter your job position</span>
+          <label for="bc-title">Job title <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="bc-title" required aria-describedby="err-bc-title" autocomplete="organization-title" placeholder="Workplace Specialist" oninput="clearError('bc-title');updateCard()">
+          <span class="field-error-msg" id="err-bc-title">Please enter your job title</span>
         </div>
         <div class="input-group">
-          <label>Email <span style="color:#EE1881">*</span></label>
-          <input type="email" id="bc-email" placeholder="email@kadence.co" oninput="clearError('bc-email');updateCard()">
-          <span class="field-error-msg" id="err-bc-email">Please enter your email</span>
+          <label for="bc-email">Email <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="bc-email" required aria-describedby="bc-email-domain err-bc-email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="john" oninput="cleanEmail(this);clearError('bc-email');updateCard()">
+          <span class="bc-email-domain" id="bc-email-domain">@kadence.co</span>
+          <span class="field-error-msg" id="err-bc-email">Please enter the first part of your email</span>
         </div>
         <div class="input-group">
-          <label>Phone <span style="color:#EE1881">*</span></label>
+          <label for="bc-phone-num">Phone <span class="req" aria-hidden="true">*</span></label>
           <div class="bc-phone-row">
-            <select id="bc-country" class="bc-country-select" onchange="updateCard()">
+            <select id="bc-country" class="bc-country-select" aria-label="Country code" onchange="updateCard()">
               <option value="GB">🇬🇧 +44</option>
               <option value="US">🇺🇸 +1</option>
               <option value="CA">🇨🇦 +1</option>
@@ -1066,16 +860,50 @@
               <option value="MX">🇲🇽 +52</option>
               <option value="AE">🇦🇪 +971</option>
             </select>
-            <div class="bc-phone-number-input input-group" style="margin:0">
-              <input type="tel" id="bc-phone-num" placeholder="7911 123456" oninput="clearError('bc-phone-num');updateCard()">
-            </div>
+            <input type="tel" id="bc-phone-num" required aria-describedby="err-bc-phone-num" autocomplete="tel-national" placeholder="7911 123456" oninput="clearError('bc-phone-num');updateCard()">
           </div>
           <span class="field-error-msg" id="err-bc-phone-num">Please enter your phone number</span>
         </div>
 
-        <button class="bc-download-btn" style="align-self:flex-end;margin-top:8px" onclick="bcGoToDownload()">
-          Next: Download →
+        <button class="bc-download-btn" onclick="bcGoToDownload()">
+          Continue
         </button>
+      </div>
+
+      <!-- Step 2: download and order -->
+      <div class="bc-download-info bc-step" id="bc-step2" style="display:none">
+        <h2>Download, then order</h2>
+        <div class="bc-download-actions">
+          <button class="bc-download-btn" id="bcDownload" onclick="downloadCardPDF()"><span class="btn-label">Download PDF</span></button>
+          <button class="bc-back-edit-btn" onclick="bcGoToEdit()">Edit details</button>
+        </div>
+        <ol class="bc-steps">
+          <li>
+            <p>Start on printed.com</p>
+            <p>Open <a href="https://www.printed.com/business-cards/flat-business-cards" target="_blank" rel="noopener">Business Cards</a>, click Order Now, then Build Your Own.</p>
+          </li>
+          <li>
+            <p>Choose these options</p>
+            <dl class="bc-spec">
+              <div><dt>Product</dt><dd>Business Cards</dd></div>
+              <div><dt>Type</dt><dd>Standard</dd></div>
+              <div><dt>Shape</dt><dd>Standard Shape</dd></div>
+              <div><dt>Size</dt><dd>85mm x 55mm (Standard)</dd></div>
+              <div><dt>Orientation</dt><dd>Portrait</dd></div>
+              <div><dt>Printed sides</dt><dd>Both Sides</dd></div>
+              <div><dt>Paper</dt><dd>Silk, 400gsm</dd></div>
+              <div><dt>Quantity</dt><dd>50 for meetings, 100 for events</dd></div>
+              <div><dt>Lamination</dt><dd>None</dd></div>
+              <div><dt>Corners</dt><dd>Square Corners</dd></div>
+            </dl>
+          </li>
+          <li>
+            <p>Upload your PDF</p>
+            <p>Pick a delivery option, click Upload Artwork and add the PDF. The bleed is already included.</p>
+          </li>
+        </ol>
+        <p>Prefer to see it done? <a href="https://www.loom.com/share/4cb9c3d4039141a1ba32caccc2fd2430" target="_blank" rel="noopener">Watch the 2-minute walkthrough</a></p>
+      </div>
       </div>
 
       <!-- Card previews -->
@@ -1086,13 +914,13 @@
           <span class="bc-card-label">Front</span>
           <div class="bc-card" id="bc-front-card">
             <img src="front.svg" alt="Business card front">
-            <div class="bc-text-overlay">
-              <div class="bc-info-name" id="bc-preview-name">John Smith</div>
-              <div class="bc-info-title" id="bc-preview-title">Job Title</div>
-              <div class="bc-info-email" id="bc-preview-email">email@kadence.co</div>
-              <div class="bc-info-phone" id="bc-preview-phone">+44 7911 123456</div>
-              <div class="bc-info-website">kadence.co</div>
-            </div>
+            <svg class="bc-text" viewBox="0 0 190 284" xmlns="http://www.w3.org/2000/svg">
+              <text id="bc-preview-name" x="30.668" y="172.114" font-size="11.31" font-weight="600">John Smith</text>
+              <text id="bc-preview-title" x="30.668" y="182.009" font-size="6.598" font-weight="400">Workplace Specialist</text>
+              <text id="bc-preview-email" x="30.668" y="227.653" font-size="8.247" font-weight="400">john@kadence.co</text>
+              <text id="bc-preview-phone" x="30.668" y="239.624" font-size="8.483" font-weight="400">+44 7911 123456</text>
+              <text x="30.668" y="251.508" font-size="8.483" font-weight="400">kadence.co</text>
+            </svg>
           </div>
         </div>
 
@@ -1106,55 +934,7 @@
 
       </div>
     </div>
-  </div><!-- /bc-step1 -->
-
-  <!-- Step 2: Download -->
-  <div id="bc-step2" class="bc-step" style="display:none">
-    <div class="hero">
-      <h1>Download your card</h1>
-      <p>Your business card is ready. Download it as a PDF to print.</p>
-    </div>
-
-    <div class="bc-download-layout">
-
-      <!-- Card preview row -->
-      <div class="bc-download-card-row">
-        <div class="bc-card-wrap">
-          <span class="bc-card-label">Front</span>
-          <div class="bc-card" id="bc-front-card-dl">
-            <img src="front.svg" alt="Business card front">
-            <div class="bc-text-overlay">
-              <div class="bc-info-name" id="bc-preview-name-dl">John Smith</div>
-              <div class="bc-info-title" id="bc-preview-title-dl">Job Title</div>
-              <div class="bc-info-email" id="bc-preview-email-dl">email@kadence.co</div>
-              <div class="bc-info-phone" id="bc-preview-phone-dl">+44 7911 123456</div>
-              <div class="bc-info-website">kadence.co</div>
-            </div>
-          </div>
-        </div>
-        <div class="bc-card-wrap">
-          <span class="bc-card-label">Back</span>
-          <div class="bc-card" id="bc-back-card-dl">
-            <img src="back.svg" alt="Business card back">
-          </div>
-        </div>
-      </div>
-
-      <!-- Instructions & actions -->
-      <div class="bc-download-info">
-        <h2>Ready to print?</h2>
-        <p>Download your card as a PDF, then upload it to <a href="#" class="print-link" onclick="return false">printed.com</a> to order your printed cards. Choose your finish — matte, gloss, or spot UV — and they'll deliver straight to your door.</p>
-        <p style="font-size:0.82rem;color:#888">Recommended spec: 85 × 55 mm, 350gsm, bleed 3mm.</p>
-        <div style="display:flex;flex-direction:column;align-items:center;gap:12px">
-          <button class="bc-download-btn" onclick="downloadCardPDF()">
-            ↓ Download PDF
-          </button>
-          <button class="bc-back-edit-btn" onclick="bcGoToEdit()">← Back to edit</button>
-        </div>
-      </div>
-
-    </div>
-  </div><!-- /bc-step2 -->
+  </div><!-- /bc-flow -->
 
 </main>
 
@@ -1240,25 +1020,37 @@
   function updateCard() {
     const get = id => document.getElementById(id);
     const name  = get('bc-name').value  || 'John Smith';
-    const title = get('bc-title').value || 'Job Title';
-    const email = get('bc-email').value || 'email@kadence.co';
+    const title = get('bc-title').value || 'Workplace Specialist';
+    const email = (get('bc-email').value || 'john') + '@kadence.co';
     const country = get('bc-country') ? get('bc-country').value : 'GB';
     const numRaw  = get('bc-phone-num') ? get('bc-phone-num').value : '';
     const phone = numRaw ? formatPhone(country, numRaw) : `${DIAL[country] || '+44'} 7911 123456`;
 
-    // Step 1 preview
-    get('bc-preview-name').textContent  = name;
-    get('bc-preview-title').textContent = title;
-    get('bc-preview-email').textContent = email;
-    get('bc-preview-phone').textContent = phone;
+    // The PDF export reads its type from this preview.
+    setCardText('bc-preview-name', name);
+    setCardText('bc-preview-title', title);
+    setCardText('bc-preview-email', email);
+    setCardText('bc-preview-phone', phone);
+  }
 
-    // Step 2 preview
-    if (get('bc-preview-name-dl')) {
-      get('bc-preview-name-dl').textContent  = name;
-      get('bc-preview-title-dl').textContent = title;
-      get('bc-preview-email-dl').textContent = email;
-      get('bc-preview-phone-dl').textContent = phone;
-    }
+  // Everyone is @kadence.co, so only the first part is typed. A full address
+  // pasted or autofilled into the field is trimmed back to that part.
+  function cleanEmail(input) {
+    const clean = input.value.split('@')[0].toLowerCase().replace(/[^a-z0-9._+-]/g, '');
+    if (clean !== input.value) input.value = clean;
+  }
+
+  // Long names and emails shrink to stay about 3 mm inside the cut line.
+  const CARD_TEXT_MAX = 140; // artwork units, from the left edge of the type
+  const measureCtx = document.createElement('canvas').getContext('2d');
+  function setCardText(id, text) {
+    const el = document.getElementById(id);
+    el.dataset.size = el.dataset.size || el.getAttribute('font-size');
+    const size = parseFloat(el.dataset.size);
+    measureCtx.font = `${el.getAttribute('font-weight')} 100px Inter, sans-serif`;
+    const width = measureCtx.measureText(text).width / 100 * size;
+    el.setAttribute('font-size', +(size * Math.min(1, CARD_TEXT_MAX / width)).toFixed(3));
+    el.textContent = text;
   }
 
   // ── Validation helpers ────────────────────────────────────────────────────
@@ -1291,14 +1083,19 @@
       return;
     }
     updateCard();
-    document.getElementById('bc-step1').style.display = 'none';
-    document.getElementById('bc-step2').style.display = '';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    bcShowStep(2);
   }
 
-  function bcGoToEdit() {
-    document.getElementById('bc-step2').style.display = 'none';
-    document.getElementById('bc-step1').style.display = '';
+  function bcGoToEdit() { bcShowStep(1); }
+
+  function bcShowStep(n) {
+    const ready = n === 2;
+    document.getElementById('bc-step1').style.display = ready ? 'none' : '';
+    document.getElementById('bc-step2').style.display = ready ? '' : 'none';
+    document.getElementById('bc-heading').textContent = ready ? 'Your card is ready' : 'Business card';
+    document.getElementById('bc-intro').textContent = ready
+      ? 'Download the PDF and order it from printed.com.'
+      : 'Fill in your details to preview your card.';
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -1326,7 +1123,7 @@
       .replace(/(<svg\b[^>]*)\bheight="[^"]*"/, `$1height="${targetH}"`);
     const canvas = document.createElement('canvas');
     canvas.width = targetW; canvas.height = targetH;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: !bgColor }); // opaque when there is a backdrop
     if (bgColor) { ctx.fillStyle = bgColor; ctx.fillRect(0, 0, targetW, targetH); }
     const url = URL.createObjectURL(new Blob([hiRes], { type: 'image/svg+xml' }));
     await new Promise((resolve, reject) => {
@@ -1338,103 +1135,337 @@
     return canvas;
   }
 
-  async function renderCardToCanvas(side, scale) {
-    const VW = 190, VH = 284;
-    const PW = VW * scale, PH = VH * scale;
-    const dataURI = side === 'front' ? SVG_FRONT_DATA : SVG_BACK_DATA;
-    const svgText = new TextDecoder().decode(
-      Uint8Array.from(atob(dataURI.split(',')[1]), c => c.charCodeAt(0))
-    );
-    const canvas = await renderSvgToCanvas(svgText, PW, PH, '#ffffff');
+  // ── PDF engine ──────────────────────────────────────────────────────────────
+  // Writes SVG artwork into a PDF as native vector operators. Our artwork only
+  // uses paths, rects, clips, one radial fade and Figma's hard-edged shadows, so
+  // drawing it directly is more faithful than a generic converter: nothing gets
+  // silently dropped, and colours can be written as real CMYK.
+  // The one thing PDF has no operator for is Gaussian blur; see renderBlur().
+  const MM_TO_PT = 72 / 25.4;
+  const pdfNum = n => String(+Number(n).toFixed(4));
 
-    if (side === 'front') {
-      await document.fonts.ready;
-      const ctx = canvas.getContext('2d');
-      ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle    = '#000000';
+  function pathToPdf(d) {
+    const tokens = d.match(/[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi) || [];
+    const out = [];
+    let i = 0, cmd = '', x = 0, y = 0, x0 = 0, y0 = 0;
+    const next = () => parseFloat(tokens[i++]);
+    while (i < tokens.length) {
+      if (/[A-Za-z]/.test(tokens[i])) cmd = tokens[i++];
+      switch (cmd) {
+        case 'M': x = x0 = next(); y = y0 = next(); out.push(`${pdfNum(x)} ${pdfNum(y)} m`); cmd = 'L'; break;
+        case 'L': x = next(); y = next(); out.push(`${pdfNum(x)} ${pdfNum(y)} l`); break;
+        case 'H': x = next(); out.push(`${pdfNum(x)} ${pdfNum(y)} l`); break;
+        case 'V': y = next(); out.push(`${pdfNum(x)} ${pdfNum(y)} l`); break;
+        case 'C': {
+          const p = [next(), next(), next(), next(), next(), next()];
+          x = p[4]; y = p[5];
+          out.push(p.map(pdfNum).join(' ') + ' c');
+          break;
+        }
+        case 'Z': out.push('h'); x = x0; y = y0; cmd = ''; break;
+        default: throw new Error(`Unsupported path command "${cmd || tokens[i]}" in artwork`);
+      }
+    }
+    return out.join('\n');
+  }
 
-      const val = id => document.getElementById(id)?.textContent?.trim() ?? '';
+  function rectToPath(el) {
+    const n = a => parseFloat(el.getAttribute(a)) || 0;
+    const [, tx, ty] = (el.getAttribute('transform') || '')
+      .match(/translate\(\s*([-\d.]+)[\s,]+([-\d.]+)\s*\)/) || [0, 0, 0];
+    const x = n('x') + +tx, y = n('y') + +ty, w = n('width'), h = n('height');
+    const r = Math.min(n('rx'), w / 2, h / 2);
+    if (!r) return `M${x} ${y}H${x + w}V${y + h}H${x}Z`;
+    const k = r * 0.44772; // r × (1 − circle constant)
+    return `M${x + r} ${y}H${x + w - r}C${x + w - k} ${y} ${x + w} ${y + k} ${x + w} ${y + r}` +
+           `V${y + h - r}C${x + w} ${y + h - k} ${x + w - k} ${y + h} ${x + w - r} ${y + h}` +
+           `H${x + r}C${x + k} ${y + h} ${x} ${y + h - k} ${x} ${y + h - r}` +
+           `V${y + r}C${x} ${y + k} ${x + k} ${y} ${x + r} ${y}Z`;
+  }
 
-      const name = val('bc-preview-name-dl');
-      if (name) {
-        ctx.font = `600 ${(11.31 * scale).toFixed(1)}px "Inter", Helvetica, sans-serif`;
-        ctx.fillText(name, 30.668 * scale, 172.114 * scale);
+  function pdfColour(colour, { cmyk = false, stroke = false } = {}) {
+    const hex = { white: '#ffffff', black: '#000000' }[colour] || colour;
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) throw new Error(`Unsupported colour "${colour}" in artwork`);
+    if (cmyk) {
+      const { c, m, y, k } = hexToCmyk(hex);
+      return [c, m, y, k].map(v => pdfNum(v / 100)).join(' ') + (stroke ? ' K' : ' k');
+    }
+    return [1, 3, 5].map(i => pdfNum(parseInt(hex.slice(i, i + 2), 16) / 255)).join(' ') +
+           (stroke ? ' RG' : ' rg');
+  }
+
+  function createPdf(widthMm, heightMm, title) {
+    if (!window.jspdf || typeof window.jspdf.jsPDF !== 'function') {
+      throw new Error('The PDF library did not load. Check your connection and reload the page.');
+    }
+    const pdf = new window.jspdf.jsPDF({
+      orientation: widthMm > heightMm ? 'landscape' : 'portrait',
+      unit: 'mm', format: [widthMm, heightMm], compress: true,
+      putOnlyUsedFonts: true, // otherwise 14 unembedded fonts are listed, which fails preflight
+    });
+    pdf.__private__.setPdfVersion('1.4'); // first version with transparency
+    pdf.setProperties({ title, creator: 'Kadence Brand Assets' });
+
+    // Custom graphics states (opacity, fades). jsPDF has no soft-mask API, but
+    // publishes events at the points where these objects have to be written.
+    const states = [];
+    pdf.kadenceState = write => {
+      states.push({ write });
+      return 'KGS' + (states.length - 1);
+    };
+    pdf.internal.events.subscribe('putResources', () => {
+      states.forEach(s => { s.id = s.write(); });
+    });
+    pdf.internal.events.subscribe('putGStateDict', () => {
+      states.forEach((s, i) => pdf.internal.out(`/KGS${i} ${s.id} 0 R`));
+    });
+    // jsPDF only writes the dictionary at all once it has a state of its own.
+    pdf.setGState(new pdf.GState({ opacity: 1 }));
+    return pdf;
+  }
+
+  function opacityState(pdf, fill, stroke) {
+    return pdf.kadenceState(() => {
+      const id = pdf.internal.newObject();
+      pdf.internal.out(`<< /Type /ExtGState /ca ${pdfNum(fill)} /CA ${pdfNum(stroke)} >>`);
+      pdf.internal.out('endobj');
+      return id;
+    });
+  }
+
+  // An SVG alpha mask filled with a two-stop radial gradient → a PDF soft mask.
+  function fadeState(pdf, mask, root) {
+    const shape = mask.querySelector('path');
+    const gradient = refElement(root, shape.getAttribute('fill'));
+    if (!gradient || gradient.tagName !== 'radialGradient') throw new Error('Unsupported mask in artwork');
+    const m = gradient.gradientTransform.baseVal.consolidate().matrix;
+    const alphas = Array.from(gradient.querySelectorAll('stop'))
+      .map(s => pdfNum(s.hasAttribute('stop-opacity') ? s.getAttribute('stop-opacity') : 1));
+    const stream = `q\n${pathToPdf(shape.getAttribute('d'))}\nW n\n` +
+      `${[m.a, m.b, m.c, m.d, m.e, m.f].map(pdfNum).join(' ')} cm\n/Fade sh\nQ`;
+    const [bx, by, bw, bh] = ['x', 'y', 'width', 'height'].map(a => parseFloat(mask.getAttribute(a)));
+    return pdf.kadenceState(() => {
+      const { newObject, out } = pdf.internal;
+      const form = newObject();
+      out(`<< /Type /XObject /Subtype /Form /BBox [${bx} ${by} ${bx + bw} ${by + bh}]`);
+      out('/Group << /S /Transparency /CS /DeviceGray >>');
+      out('/Resources << /Shading << /Fade << /ShadingType 3 /ColorSpace /DeviceGray');
+      out('/Coords [0 0 0 0 0 1] /Extend [false true]');
+      out(`/Function << /FunctionType 2 /Domain [0 1] /C0 [${alphas[0]}] /C1 [${alphas[alphas.length - 1]}] /N 1 >> >> >> >>`);
+      out(`/Length ${stream.length} >>`);
+      out(`stream\n${stream}\nendstream`);
+      out('endobj');
+      const id = newObject();
+      out(`<< /Type /ExtGState /SMask << /Type /Mask /S /Luminosity /G ${form} 0 R >> >>`);
+      out('endobj');
+      return id;
+    });
+  }
+
+  function refElement(root, value) {
+    const id = (String(value).match(/url\(#([^)]+)\)/) || [])[1];
+    return id ? root.querySelector(`[id="${id}"]`) : null;
+  }
+
+  // Gaussian blur, as an image. Rendered at 4 px per unit on purpose: browsers
+  // cap the blur radius on very large canvases, which visibly shifts the glow's
+  // colours, and a blur this soft carries no detail that more pixels would add.
+  const BLUR_SCALE = 4;
+  async function renderBlur(root, el) {
+    const vb = root.getAttribute('viewBox').split(/\s+/).map(Number);
+    const ser = new XMLSerializer();
+    const defs = Array.from(root.querySelectorAll('defs')).map(d => ser.serializeToString(d)).join('');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${vb[2]}" height="${vb[3]}" viewBox="${vb.join(' ')}" fill="none">` +
+                `${ser.serializeToString(el)}${defs}</svg>`;
+    return renderSvgToCanvas(svg, vb[2] * BLUR_SCALE, vb[3] * BLUR_SCALE, '#ffffff');
+  }
+
+  // Draws an SVG string over the current page. fit 'cover' fills the page edge
+  // to edge, 'contain' keeps the whole artwork visible; both scale uniformly.
+  async function drawSvgToPdf(pdf, svgStr, { fit = 'contain', cmyk = false } = {}) {
+    const root = new DOMParser().parseFromString(svgStr, 'image/svg+xml').documentElement;
+    const [, , vbW, vbH] = root.getAttribute('viewBox').split(/\s+/).map(Number);
+    const pageW = pdf.internal.pageSize.getWidth(), pageH = pdf.internal.pageSize.getHeight();
+    const s = Math[fit === 'cover' ? 'max' : 'min'](pageW / vbW, pageH / vbH);
+    const x = (pageW - vbW * s) / 2, y = (pageH - vbH * s) / 2;
+    const write = str => pdf.internal.write(str);
+
+    function drawPath(el, d, fillOverride) {
+      const fill = fillOverride || el.getAttribute('fill');
+      const stroke = fillOverride ? null : el.getAttribute('stroke');
+      const hasFill = fill && fill !== 'none';
+      if (!hasFill && !stroke) return;
+      const fo = parseFloat(el.getAttribute('fill-opacity') ?? 1);
+      const so = parseFloat(el.getAttribute('stroke-opacity') ?? 1);
+      write('q');
+      if (fo < 1 || so < 1) write(`/${opacityState(pdf, fo, so)} gs`);
+      if (hasFill) write(pdfColour(fill, { cmyk }));
+      if (stroke) {
+        write(pdfColour(stroke, { cmyk, stroke: true }));
+        write(`${pdfNum(el.getAttribute('stroke-width') || 1)} w`);
       }
-      const title = val('bc-preview-title-dl');
-      if (title) {
-        ctx.font = `400 ${(6.598 * scale).toFixed(1)}px "Inter", Helvetica, sans-serif`;
-        ctx.fillText(title, 30.668 * scale, 182.009 * scale);
-      }
-      const email = val('bc-preview-email-dl');
-      if (email) {
-        ctx.font = `400 ${(8.247 * scale).toFixed(1)}px "Inter", Helvetica, sans-serif`;
-        ctx.fillText(email, 30.668 * scale, 227.653 * scale);
-      }
-      const phone = val('bc-preview-phone-dl');
-      if (phone) {
-        ctx.font = `400 ${(8.483 * scale).toFixed(1)}px "Inter", Helvetica, sans-serif`;
-        ctx.fillText(phone, 30.668 * scale, 239.624 * scale);
-      }
-      ctx.font = `400 ${(8.483 * scale).toFixed(1)}px "Inter", Helvetica, sans-serif`;
-      ctx.fillText('kadence.co', 30.668 * scale, 251.508 * scale);
+      write(pathToPdf(d));
+      const eo = el.getAttribute('fill-rule') === 'evenodd' ? '*' : '';
+      write(hasFill && stroke ? 'B' + eo : hasFill ? 'f' + eo : 'S');
+      write('Q');
     }
 
-    return canvas;
+    async function walk(el) {
+      const tag = el.tagName;
+      if (['defs', 'mask', 'clipPath', 'filter', 'title', 'desc'].includes(tag)) return;
+      if (tag === 'path') return drawPath(el, el.getAttribute('d'));
+      if (tag === 'rect') return drawPath(el, rectToPath(el));
+      if (tag !== 'g' && tag !== 'svg') throw new Error(`Unsupported <${tag}> in artwork`);
+
+      const filter = refElement(root, el.getAttribute('filter'));
+      if (filter && filter.querySelector('feGaussianBlur')) {
+        const canvas = await renderBlur(root, el);
+        // Images are placed in page units, so undo the SVG transform around it.
+        const S = s * MM_TO_PT;
+        write(`q ${[1 / S, 0, 0, -1 / S, -x * MM_TO_PT / S, (pageH - y) * MM_TO_PT / S].map(v => v.toFixed(8)).join(' ')} cm`);
+        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', x, y, vbW * s, vbH * s, undefined, 'SLOW');
+        write('Q');
+        return;
+      }
+
+      write('q');
+      const clip = refElement(root, el.getAttribute('clip-path'));
+      if (clip) write(`${pathToPdf(rectToPath(clip.querySelector('rect')))}\nW n`);
+      const mask = refElement(root, el.getAttribute('mask'));
+      if (mask) write(`/${fadeState(pdf, mask, root)} gs`);
+      if (filter) {
+        // A zero-blur drop shadow is just the same shape, offset, underneath.
+        const dy = filter.querySelector('feOffset').getAttribute('dy') || 0;
+        const v = filter.querySelectorAll('feColorMatrix')[1].getAttribute('values').trim().split(/\s+/);
+        const colour = '#' + [4, 9, 14].map(i => Math.round(v[i] * 255).toString(16).padStart(2, '0')).join('');
+        write(`q 1 0 0 1 0 ${pdfNum(dy)} cm`);
+        el.querySelectorAll('path').forEach(p => drawPath(p, p.getAttribute('d'), colour));
+        write('Q');
+      }
+      for (const child of Array.from(el.children)) await walk(child);
+      write('Q');
+    }
+
+    write(`q ${[s, 0, 0, -s, x, pageH - y].map(v => pdfNum(v * MM_TO_PT)).join(' ')} cm`);
+    for (const child of Array.from(root.children)) await walk(child);
+    write('Q');
+    return { x, y, scale: s }; // mm offsets and mm-per-unit, for placing text
+  }
+
+  // ── Business-card PDF export ────────────────────────────────────────────────
+  // The artboard is 55×85 mm trim plus 3 mm bleed on every edge: a 61×91 mm page.
+  const CARD_MM_W = 61, CARD_MM_H = 91, CARD_BLEED_MM = 3;
+
+  // The Figma export's background stops a hair short of its 190×284 artboard,
+  // which would leave an unprinted sliver inside the bleed. Take it to the edge.
+  // The grid's clip also slices the side off its left-most dot, so widen it.
+  const extendCardToEdges = svg => svg
+    .replaceAll('width="189.906" height="283.449"', 'width="190" height="284"')
+    .replace('<rect width="156" height="106" fill="white" transform="translate(19 167.551)"/>',
+             '<rect width="157" height="106" fill="white" transform="translate(18 167.551)"/>');
+
+  // Inter, as TTF, for real embedded text in the PDF. The css2 endpoint hands
+  // browsers woff2, which jsPDF cannot parse, so the TTF URLs are pinned.
+  const INTER_TTF = {
+    normal: 'https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf',
+    bold:   'https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf',
+  };
+  let interTtfCache = null;
+
+  async function loadInterTtf() {
+    if (interTtfCache) return interTtfCache;
+    const toB64 = buf => {
+      const bytes = new Uint8Array(buf);
+      let s = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      }
+      return btoa(s);
+    };
+    const [n, b] = await Promise.all(
+      [INTER_TTF.normal, INTER_TTF.bold].map(u =>
+        fetch(u, { mode: 'cors' }).then(r => {
+          if (!r.ok) throw new Error('font ' + r.status);
+          return r.arrayBuffer();
+        }).then(toB64))
+    );
+    interTtfCache = { normal: n, bold: b };
+    return interTtfCache;
+  }
+
+  // Returns the family to use: Inter, or Helvetica if Inter could not be fetched.
+  async function registerInter(pdf) {
+    try {
+      const ttf = await loadInterTtf();
+      pdf.addFileToVFS('Inter-Regular.ttf',  ttf.normal);
+      pdf.addFileToVFS('Inter-SemiBold.ttf', ttf.bold);
+      pdf.addFont('Inter-Regular.ttf',  'Inter', 'normal');
+      pdf.addFont('Inter-SemiBold.ttf', 'Inter', 'bold');
+      return 'Inter';
+    } catch (e) {
+      console.warn('Inter could not be embedded, falling back to Helvetica:', e);
+      return 'helvetica';
+    }
   }
 
   async function downloadCardPDF() {
-    const btn = document.querySelector('#bc-step2 .bc-download-btn');
-    const origText = btn.innerHTML;
-    btn.innerHTML = 'Generating…';
+    const btn = document.getElementById('bcDownload');
+    const label = btn.querySelector('.btn-label'), origText = label.textContent;
+    label.textContent = 'Preparing…';
     btn.disabled = true;
-
-    let waited = 0;
-    while (!window.jspdf && waited < 8000) {
-      await new Promise(r => setTimeout(r, 200));
-      waited += 200;
-    }
-    if (!window.jspdf) {
-      btn.innerHTML = origText;
-      btn.disabled = false;
-      alert('PDF library not loaded yet — please check your connection and try again.');
-      return;
-    }
-
     try {
-      const { jsPDF } = window.jspdf;
-      const cardW = 55, cardH = 85;
-      const SCALE = 10; // 1900×2840 px → ~877 DPI
+      const pdf = createPdf(CARD_MM_W, CARD_MM_H, 'Kadence business card');
+      const family = await registerInter(pdf);
+      const decode = uri => new TextDecoder().decode(
+        Uint8Array.from(atob(uri.split(',')[1]), c => c.charCodeAt(0)));
 
-      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [cardW, cardH] });
+      // Tell the print shop's software where the cut line is.
+      const markTrim = () => {
+        const b = CARD_BLEED_MM * MM_TO_PT;
+        pdf.internal.getCurrentPageInfo().pageContext.trimBox = {
+          bottomLeftX: b, bottomLeftY: b,
+          topRightX: CARD_MM_W * MM_TO_PT - b, topRightY: CARD_MM_H * MM_TO_PT - b,
+        };
+      };
 
-      const frontCanvas = await renderCardToCanvas('front', SCALE);
-      pdf.addImage(frontCanvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, cardW, cardH);
+      markTrim();
+      const { x, y, scale } =
+        await drawSvgToPdf(pdf, extendCardToEdges(decode(SVG_FRONT_DATA)), { fit: 'cover' });
 
-      pdf.addPage([cardW, cardH]);
-      const backCanvas = await renderCardToCanvas('back', SCALE);
-      pdf.addImage(backCanvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, cardW, cardH);
+      // The on-screen preview is the single source of truth for the type: same
+      // text, position, size and weight, in the artwork's own units.
+      pdf.setTextColor(0, 0, 0);
+      document.querySelectorAll('#bc-front-card text').forEach(t => {
+        const content = t.textContent.trim();
+        if (!content) return;
+        const attr = a => parseFloat(t.getAttribute(a));
+        pdf.setFont(family, attr('font-weight') >= 600 ? 'bold' : 'normal');
+        pdf.setFontSize(attr('font-size') * scale * MM_TO_PT);
+        pdf.text(content, x + attr('x') * scale, y + attr('y') * scale);
+      });
+
+      pdf.addPage([CARD_MM_W, CARD_MM_H], 'portrait');
+      markTrim();
+      await drawSvgToPdf(pdf, extendCardToEdges(decode(SVG_BACK_DATA)), { fit: 'cover' });
 
       pdf.save('kadence-business-card.pdf');
+      if (family !== 'Inter') {
+        alert('The Inter font could not be loaded, so this PDF uses Helvetica instead. Check your connection and download it again before printing.');
+      }
     } catch (e) {
-      console.error('PDF generation error:', e);
+      console.error('Card PDF error:', e);
       alert('Could not generate PDF: ' + e.message);
     } finally {
-      btn.innerHTML = origText;
+      label.textContent = origText;
       btn.disabled = false;
     }
   }
 
   function showView(name) {
-    document.querySelectorAll('main[id^="view-"]').forEach(el => el.style.display = 'none');
-    const target = document.getElementById('view-' + name);
-    target.style.display = name === 'home' ? 'flex' : 'flex';
-    target.style.flexDirection = 'column';
-    target.style.alignItems = 'center';
-    target.style.flex = '1';
-    if (name !== 'home') {
-      target.style.padding = '60px 24px';
-      target.style.gap = '40px';
-    }
+    document.querySelectorAll('main[id^="view-"]').forEach(el => {
+      el.style.display = el.id === 'view-' + name ? '' : 'none';
+    });
+    window.scrollTo(0, 0);
   }
 
   // ── Dimensions ──────────────────────────────────────────────────────────────
@@ -1537,16 +1568,12 @@
   function buildLogoSvg(w, h, { bg, icon, iconK, word }, uid, forExport) {
     const bgRect = bg ? `<rect width="482" height="120" fill="${fc(bg, forExport)}"/>` : '';
     const cpId = `cp_${uid}`;
-    let maskDef = '', iconBgMaskAttr = '', iconKPaths = '';
-    if (iconK === null) {
-      const kmId = `km_${uid}`;
-      const blacks = ICON_K_DS.map(d => `<path d="${d}" fill="black"/>`).join('');
-      maskDef = `<mask id="${kmId}" maskUnits="userSpaceOnUse"><rect x="-1" y="-1" width="122" height="122" fill="white"/>${blacks}</mask>`;
-      iconBgMaskAttr = ` mask="url(#${kmId})"`;
-    } else {
-      iconKPaths = ICON_K_DS.map(d => `<path d="${d}" fill="${fc(iconK, forExport)}"/>`).join('');
-    }
-    return `<svg width="${w}" height="${h}" viewBox="0 0 482 120" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#${cpId})">${bgRect}<path d="${ICON_BG_D}" fill="${fc(icon, forExport)}"${iconBgMaskAttr}/>${iconKPaths}<path fill-rule="evenodd" clip-rule="evenodd" d="${WORDMARK_D}" fill="${fc(word, forExport)}"/></g><defs>${maskDef}<clipPath id="${cpId}"><rect width="481.2" height="120" fill="white"/></clipPath></defs></svg>`;
+    // Knockout variants cut the K out as holes in one path. No mask, so the
+    // cut-out survives in every format and design tool.
+    const iconD = iconK === null ? [ICON_BG_D, ...ICON_K_DS].join('') : ICON_BG_D;
+    const iconKPaths = iconK === null ? '' :
+      ICON_K_DS.map(d => `<path d="${d}" fill="${fc(iconK, forExport)}"/>`).join('');
+    return `<svg width="${w}" height="${h}" viewBox="0 0 482 120" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#${cpId})">${bgRect}<path fill-rule="evenodd" d="${iconD}" fill="${fc(icon, forExport)}"/>${iconKPaths}<path fill-rule="evenodd" clip-rule="evenodd" d="${WORDMARK_D}" fill="${fc(word, forExport)}"/></g><defs><clipPath id="${cpId}"><rect width="482" height="120" fill="white"/></clipPath></defs></svg>`;
   }
 
   function buildAppIconSvg(size, { squareBg, kColor, rounded }, uid, forExport) {
@@ -1611,31 +1638,17 @@
       preview.innerHTML = getCurrentSvg(false); // always hex for preview
     }
     const area = document.querySelector('.preview-area');
-    if (selectedAsset === 'icon' || selectedAsset === 'square') {
-      area.classList.add('icon-mode');
-      area.classList.remove('transparent');
-      const bg = selectedAsset === 'icon' ? selectedIconBg : selectedSquareBg;
-      if (bg === null) {
-        area.style.backgroundImage = 'repeating-conic-gradient(#ccc 0% 25%, #f5f5f7 0% 50%)';
-        area.style.backgroundSize = '20px 20px';
-        area.style.backgroundColor = 'transparent';
-      } else {
-        area.style.backgroundImage = '';
-        area.style.backgroundSize = '';
-        area.style.backgroundColor = bg;
-      }
-    } else {
-      area.classList.remove('icon-mode');
-      area.style.backgroundImage = '';
-      area.style.backgroundSize = '';
-      if (selectedLogoBg === null) {
-        area.classList.add('transparent');
-        area.style.backgroundColor = '';
-      } else {
-        area.classList.remove('transparent');
-        area.style.backgroundColor = selectedLogoBg;
-      }
-    }
+    const isLogo = selectedAsset === 'logo';
+    const bg = isLogo ? selectedLogoBg : selectedAsset === 'icon' ? selectedIconBg : selectedSquareBg;
+    const rounded = selectedAsset === 'icon' ? iconRounded : selectedAsset === 'square' && squareRounded;
+    const ink = isLogo ? LOGO_VARIANTS[selectedLogoVariant].word
+              : selectedAsset === 'icon' ? selectedIconKColor : selectedSquareKColor;
+    // Rounded corners are transparent too, so they show the checkerboard.
+    const seeThrough = bg === null || rounded;
+    area.classList.toggle('icon-mode', !isLogo);
+    area.classList.toggle('transparent', seeThrough);
+    area.classList.toggle('on-dark', (bg || ink) === '#ffffff');
+    area.style.backgroundColor = seeThrough ? '' : bg;
     renderFormatHint();
   }
 
@@ -1681,7 +1694,7 @@
         <button class="corner-btn${printResolution === 300 ? ' active' : ''}" data-dpi="300">300 dpi</button>
         <button class="corner-btn${printResolution === 600 ? ' active' : ''}" data-dpi="600">600 dpi</button>
       </div>
-      <p class="print-note">SVG is vector and resolution-independent. PDF is a high-resolution raster sized to the dimensions above.<br>CMYK exports embed <code>device-cmyk()</code> colour values in the SVG, recognised by Illustrator and InDesign.</p>`;
+      <p class="print-note">SVG and PDF are both vector, so they stay sharp at any size. CMYK values are converted from the brand RGB colours, so ask your printer for a proof if colour is critical.</p>`;
     controls.appendChild(wrap);
 
     wrap.querySelectorAll('[data-cs]').forEach(btn => {
@@ -1705,7 +1718,7 @@
   }
 
   function getSuggestedFormats() {
-    if (selectedUsage === 'print') return ['SVG', 'PDF'];
+    if (selectedUsage === 'print') return ['PDF', 'SVG'];
     const size = selectedAsset === 'logo' ? logoW : selectedAsset === 'icon' ? iconSize : squareSize;
     return size <= 64 ? ['PNG', 'SVG'] : ['SVG', 'PNG'];
   }
@@ -1729,10 +1742,10 @@
       <p class="section-label">Custom size</p>
       <div class="size-inputs">
         <div class="input-group">
-          <label>Width (${selectedUsage === 'print' ? 'mm' : 'px'})</label>
+          <label for="widthInput">Width (${selectedUsage === 'print' ? 'mm' : 'px'})</label>
           <input type="number" id="widthInput" value="${selectedUsage === 'print' ? (logoW / printResolution * 25.4).toFixed(1) : logoW}" min="${selectedUsage === 'print' ? '0.1' : '1'}" step="${selectedUsage === 'print' ? '0.1' : '1'}" />
         </div>
-        <button class="lock-btn ${locked ? 'locked' : ''}" id="lockBtn" title="Lock aspect ratio">
+        <button class="lock-btn ${locked ? 'locked' : ''}" id="lockBtn" title="Lock aspect ratio" aria-label="Lock aspect ratio" aria-pressed="${locked}">
           <svg id="lockIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             ${locked
               ? '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'
@@ -1740,11 +1753,11 @@
           </svg>
         </button>
         <div class="input-group">
-          <label>Height (${selectedUsage === 'print' ? 'mm' : 'px'})</label>
+          <label for="heightInput">Height (${selectedUsage === 'print' ? 'mm' : 'px'})</label>
           <input type="number" id="heightInput" value="${selectedUsage === 'print' ? (logoH / printResolution * 25.4).toFixed(1) : logoH}" min="${selectedUsage === 'print' ? '0.1' : '1'}" step="${selectedUsage === 'print' ? '0.1' : '1'}" />
         </div>
       </div>
-      <p class="section-label">Colour Variant</p>
+      <p class="section-label">Colour</p>
       <div class="variants" id="variantsGrid"></div>
       <div class="bg-row">
         <label>Background</label>
@@ -1778,6 +1791,7 @@
     document.getElementById('lockBtn').addEventListener('click', () => {
       locked = !locked;
       document.getElementById('lockBtn').classList.toggle('locked', locked);
+      document.getElementById('lockBtn').setAttribute('aria-pressed', locked);
       document.getElementById('lockIcon').innerHTML = locked
         ? '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'
         : '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>';
@@ -1827,8 +1841,8 @@
       <p class="section-label">Custom size</p>
       <div class="size-inputs">
         <div class="input-group">
-          <label>Size (${selectedUsage === 'print' ? 'mm' : 'px'})</label>
-          <input type="number" id="iconSizeInput" value="${selectedUsage === 'print' ? (iconSize / printResolution * 25.4).toFixed(1) : iconSize}" min="${selectedUsage === 'print' ? '0.1' : '1'}" step="${selectedUsage === 'print' ? '0.1' : '1'}" style="max-width:180px" />
+          <label for="iconSizeInput">Size (${selectedUsage === 'print' ? 'mm' : 'px'})</label>
+          <input type="number" id="iconSizeInput" value="${selectedUsage === 'print' ? (iconSize / printResolution * 25.4).toFixed(1) : iconSize}" min="${selectedUsage === 'print' ? '0.1' : '1'}" step="${selectedUsage === 'print' ? '0.1' : '1'}" />
         </div>
       </div>
       <p class="section-label">Content colour</p>
@@ -1903,8 +1917,8 @@
       <p class="section-label">Custom size</p>
       <div class="size-inputs">
         <div class="input-group">
-          <label>Size (${selectedUsage === 'print' ? 'mm' : 'px'})</label>
-          <input type="number" id="squareSizeInput" value="${selectedUsage === 'print' ? (squareSize / printResolution * 25.4).toFixed(1) : squareSize}" min="${selectedUsage === 'print' ? '0.1' : '1'}" step="${selectedUsage === 'print' ? '0.1' : '1'}" style="max-width:180px" />
+          <label for="squareSizeInput">Size (${selectedUsage === 'print' ? 'mm' : 'px'})</label>
+          <input type="number" id="squareSizeInput" value="${selectedUsage === 'print' ? (squareSize / printResolution * 25.4).toFixed(1) : squareSize}" min="${selectedUsage === 'print' ? '0.1' : '1'}" step="${selectedUsage === 'print' ? '0.1' : '1'}" />
         </div>
       </div>
       <p class="section-label">Content colour</p>
@@ -2043,27 +2057,27 @@
   });
 
   function renderStep1() {
-    const logoThumb  = buildLogoSvg(482, 120, LOGO_VARIANTS[0], 'thumb-logo');
-    const iconThumb  = buildAppIconSvg(200, { squareBg: '#EE1881', kColor: '#ffffff', rounded: false }, 'thumb-icon');
+    const logoThumb  = buildLogoSvg(482, 120, LOGO_VARIANTS[1], 'thumb-logo');
+    const iconThumb  = buildAppIconSvg(200, { squareBg: '#EE1881', kColor: '#ffffff', rounded: true }, 'thumb-icon');
     const squareThumb = buildSquareSvg(160, { squareBg: '#EE1881', kColor: '#ffffff', rounded: false }, 'thumb-sq');
     document.getElementById('step1').innerHTML = `
-      <div class="asset-picker" style="grid-template-columns:repeat(3,1fr)">
+      <div class="asset-picker three">
         <button class="asset-card" data-asset="logo">
-          <div class="asset-card-visual" style="background:#f9f9f9">${logoThumb}</div>
+          <div class="asset-card-visual">${logoThumb}</div>
           <div class="asset-card-label">
             <span class="asset-card-name">Full Logo</span>
             <span class="asset-card-desc">Horizontal lockup with wordmark</span>
           </div>
         </button>
         <button class="asset-card" data-asset="icon">
-          <div class="asset-card-visual" style="background:#f0f0f0">${iconThumb}</div>
+          <div class="asset-card-visual"><span class="mark">${iconThumb}</span></div>
           <div class="asset-card-label">
             <span class="asset-card-name">App Icon</span>
             <span class="asset-card-desc">Square icon mark</span>
           </div>
         </button>
         <button class="asset-card" data-asset="square">
-          <div class="asset-card-visual" style="background:#f0f0f0">${squareThumb}</div>
+          <div class="asset-card-visual"><span class="mark">${squareThumb}</span></div>
           <div class="asset-card-label">
             <span class="asset-card-name">Square Brand</span>
             <span class="asset-card-desc">Square social &amp; brand mark</span>
@@ -2075,6 +2089,7 @@
         selectedAsset = card.dataset.asset;
         goToStep(2);
         renderStep2();
+        glassify();
       });
     });
   }
@@ -2087,10 +2102,10 @@
       </div>
       <div class="asset-picker">
         <button class="asset-card" data-usage="digital">
-          <div class="asset-card-visual" style="background:#f0f4ff">
+          <div class="asset-card-visual">
             <svg width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="6" y="12" width="60" height="38" rx="5" stroke="#0D1013" stroke-width="3" fill="none"/>
-              <path d="M24 58h24M36 50v8" stroke="#0D1013" stroke-width="3" stroke-linecap="round"/>
+              <rect x="6" y="12" width="60" height="38" rx="5" stroke="currentColor" stroke-width="2.5" fill="none"/>
+              <path d="M24 58h24M36 50v8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
             </svg>
           </div>
           <div class="asset-card-label">
@@ -2099,12 +2114,12 @@
           </div>
         </button>
         <button class="asset-card" data-usage="print">
-          <div class="asset-card-visual" style="background:#fff8f0">
+          <div class="asset-card-visual">
             <svg width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="14" y="24" width="44" height="30" rx="4" stroke="#0D1013" stroke-width="3" fill="none"/>
-              <path d="M20 24V14h32v10" stroke="#0D1013" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-              <rect x="20" y="40" width="32" height="16" rx="2" stroke="#0D1013" stroke-width="3" fill="none"/>
-              <circle cx="48" cy="33" r="3" fill="#0D1013"/>
+              <rect x="14" y="24" width="44" height="30" rx="4" stroke="currentColor" stroke-width="2.5" fill="none"/>
+              <path d="M20 24V14h32v10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="20" y="40" width="32" height="16" rx="2" stroke="currentColor" stroke-width="2.5" fill="none"/>
+              <circle cx="48" cy="33" r="3" fill="currentColor"/>
             </svg>
           </div>
           <div class="asset-card-label">
@@ -2145,7 +2160,7 @@
     else renderSquareControls();
     // Print mode: SVG + PDF; Digital mode: SVG + PNG (no PDF)
     const isPrint = selectedUsage === 'print';
-    document.getElementById('downloadSvg').style.display = '';
+    document.getElementById('downloadSvg').className = isPrint ? 'btn btn-secondary' : 'btn btn-primary';
     document.getElementById('downloadPng').style.display = isPrint ? 'none' : '';
     document.getElementById('downloadPdf').style.display = isPrint ? '' : 'none';
   }
@@ -2211,46 +2226,146 @@
   });
 
   // ── PDF download (print workflow only) ───────────────────────────────────────
+  // A real vector PDF at the exact size chosen, in RGB or CMYK. No print dialog.
   document.getElementById('downloadPdf').addEventListener('click', async () => {
-    let waited = 0;
-    while (!window.jspdf && waited < 8000) { await new Promise(r => setTimeout(r, 200)); waited += 200; }
-    if (!window.jspdf) { alert('PDF library not loaded — please check your connection.'); return; }
-
     const btn = document.getElementById('downloadPdf');
-    const orig = btn.innerHTML; btn.innerHTML = 'Generating…'; btn.disabled = true;
-
+    const label = btn.querySelector('.btn-label'), orig = label.textContent;
+    label.textContent = 'Preparing…'; btn.disabled = true;
     try {
-      const { jsPDF } = window.jspdf;
-      const wPx = selectedAsset === 'logo' ? logoW : selectedAsset === 'icon' ? iconSize : squareSize;
-      const hPx = selectedAsset === 'logo' ? logoH : selectedAsset === 'icon' ? iconSize : squareSize;
-      // Convert pixels → mm using the selected print resolution
-      const wMm = +(wPx / printResolution * 25.4).toFixed(3);
-      const hMm = +(hPx / printResolution * 25.4).toFixed(3);
-      // Render at 4× the output pixel size for high-DPI quality
-      const SCALE = 4;
-      const svgData = getCurrentSvg(false); // RGB hex — raster embed
-      const canvas = await renderSvgToCanvas(svgData, wPx * SCALE, hPx * SCALE, '#ffffff');
-      const pdf = new jsPDF({ orientation: wMm >= hMm ? 'landscape' : 'portrait', unit: 'mm', format: [wMm, hMm] });
-      pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, wMm, hMm);
-      const name = selectedAsset === 'logo'
-        ? `kadence-logo-${wMm}x${hMm}mm.pdf`
-        : selectedAsset === 'icon'
-        ? `kadence-icon-${wMm}mm.pdf`
-        : `kadence-square-${wMm}mm.pdf`;
-      pdf.save(name);
+      const isLogo = selectedAsset === 'logo';
+      const toMm = px => +(px / printResolution * 25.4).toFixed(1);
+      const wMm = toMm(isLogo ? logoW : selectedAsset === 'icon' ? iconSize : squareSize);
+      const hMm = isLogo ? toMm(logoH) : wMm;
+      const cmyk = selectedColorspace === 'cmyk';
+
+      const pdf = createPdf(wMm, hMm, `Kadence ${selectedAsset}`);
+
+      // Take a flat background right to the page edge, so sizes that are not
+      // exactly the artwork's proportions don't get unpainted strips.
+      const bg = isLogo ? selectedLogoBg : selectedAsset === 'icon' ? selectedIconBg : selectedSquareBg;
+      const rounded = selectedAsset === 'icon' ? iconRounded : selectedAsset === 'square' && squareRounded;
+      if (bg && !rounded) {
+        pdf.internal.write(`q ${pdfColour(bg, { cmyk })} 0 0 ${pdfNum(wMm * MM_TO_PT)} ${pdfNum(hMm * MM_TO_PT)} re f Q`);
+      }
+      await drawSvgToPdf(pdf, getCurrentSvg(false), { fit: 'contain', cmyk });
+
+      const size = isLogo ? `${wMm}x${hMm}mm` : `${wMm}mm`;
+      pdf.save(`kadence-${selectedAsset}-${size}${cmyk ? '-cmyk' : ''}.pdf`);
     } catch (e) {
       console.error('PDF error:', e);
       alert('Could not generate PDF: ' + e.message);
     } finally {
-      btn.innerHTML = orig; btn.disabled = false;
+      label.textContent = orig; btn.disabled = false;
     }
   });
 
+  // ── Liquid glass buttons ──────────────────────────────────────────────────────
+  // The rim of each button acts as a lens: a displacement map pushes the backdrop
+  // sideways near the edge, and red, green and blue are pushed by different
+  // amounts, which is what splits the light into colours. Only Chromium supports
+  // SVG filters on a backdrop; other browsers keep the blur, light and rim.
+  const GLASS_BUTTONS = '.btn, .bc-download-btn, .bc-back-edit-btn, .back-btn, .asset-card';
+  const CAN_REFRACT = !!navigator.userAgentData?.brands?.some(b => b.brand === 'Chromium');
+  const CALM = matchMedia('(prefers-reduced-motion: reduce)');
+  let glassCount = 0;
+
+  const glassFilters = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  glassFilters.setAttribute('aria-hidden', 'true');
+  glassFilters.style.cssText = 'position:absolute;width:0;height:0';
+  document.body.appendChild(glassFilters);
+
+  // Red/green channels hold the x/y push at each pixel; 128 means none.
+  function lensMap(w, h, radius, bezel) {
+    const k = Math.min(1, 320 / Math.max(w, h)); // large tiles use a scaled-down map
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+    const ctx = c.getContext('2d'), img = ctx.createImageData(c.width, c.height);
+    for (let j = 0, i = 0; j < c.height; j++) {
+      for (let q = 0; q < c.width; q++, i += 4) {
+        const px = (q + 0.5) / k - w / 2, py = (j + 0.5) / k - h / 2;
+        const dx = Math.abs(px) - (w / 2 - radius), dy = Math.abs(py) - (h / 2 - radius);
+        const ox = Math.max(dx, 0), oy = Math.max(dy, 0), len = Math.hypot(ox, oy);
+        const inside = radius - (len + Math.min(Math.max(dx, dy), 0)); // distance in from the edge
+        let nx = 0, ny = 0;
+        if (len > 0) { nx = ox / len; ny = oy / len; } else if (dx > dy) nx = 1; else ny = 1;
+        const push = Math.pow(Math.min(1, Math.max(0, 1 - inside / bezel)), 2);
+        img.data[i]     = 128 - 127 * push * nx * Math.sign(px);
+        img.data[i + 1] = 128 - 127 * push * ny * Math.sign(py);
+        img.data[i + 2] = 128;
+        img.data[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return c.toDataURL();
+  }
+
+  function setLens(el, lens) {
+    const w = el.offsetWidth, h = el.offsetHeight;
+    if (!w || !h || lens.dataset.size === `${w}x${h}`) return;
+    lens.dataset.size = `${w}x${h}`;
+    const id = lens.dataset.filter || (lens.dataset.filter = 'glass-' + glassCount++);
+    const bezel = Math.min(26, h * 0.42), scale = bezel * 2.1;
+    const only = ch => [0, 1, 2].map(r => [0, 1, 2].map(c => +(r === c && c === ch)).join(' ') + ' 0 0').join(' ') + ' 0 0 0 1 0';
+    const bend = (ch, amount) =>
+      `<feDisplacementMap in="SourceGraphic" in2="map" scale="${(scale * amount).toFixed(1)}" xChannelSelector="R" yChannelSelector="G"/>` +
+      `<feColorMatrix values="${only(ch)}" result="c${ch}"/>`;
+    document.getElementById(id)?.remove();
+    glassFilters.insertAdjacentHTML('beforeend',
+      `<filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">` +
+      `<feImage href="${lensMap(w, h, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, bezel)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="map"/>` +
+      bend(0, 1.3) + bend(1, 1) + bend(2, 0.7) +
+      `<feComposite in="c0" in2="c1" operator="arithmetic" k2="1" k3="1" result="rg"/>` +
+      `<feComposite in="rg" in2="c2" operator="arithmetic" k2="1" k3="1"/></filter>`);
+    lens.style.backdropFilter = `blur(3px) saturate(1.8) url(#${id})`;
+  }
+
+  const lensSizes = window.ResizeObserver && new ResizeObserver(entries =>
+    entries.forEach(({ target }) => setLens(target, target.querySelector('.glass-lens'))));
+
+  function glassify(root = document) {
+    // Filters belonging to re-rendered buttons are no longer needed.
+    const live = new Set(Array.from(document.querySelectorAll('.glass-lens'), l => l.dataset.filter));
+    glassFilters.querySelectorAll('filter').forEach(f => { if (!live.has(f.id)) f.remove(); });
+
+    root.querySelectorAll(GLASS_BUTTONS).forEach(el => {
+      if (el.hasAttribute('data-glass')) return;
+      el.setAttribute('data-glass', '');
+      const lens = document.createElement('span');
+      lens.className = 'glass-lens';
+      el.prepend(lens);
+      if (CAN_REFRACT && lensSizes) lensSizes.observe(el);
+
+      const tilt = el.classList.contains('asset-card') ? 5 : 11;
+      const set = (k, v) => el.style.setProperty(k, v);
+      el.addEventListener('pointermove', e => {
+        if (e.pointerType === 'touch') return;
+        const r = el.getBoundingClientRect();
+        const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+        const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+        el.classList.add('tracking');
+        set('--gx', `${(x * 100).toFixed(1)}%`);
+        set('--gy', `${(y * 100).toFixed(1)}%`);
+        // Start the rainbow slightly before the pointer, so it straddles it.
+        set('--rim', `${(Math.atan2((y - 0.5) * r.height, (x - 0.5) * r.width) * 180 / Math.PI + 90 - 38).toFixed(1)}deg`);
+        if (!CALM.matches) {
+          set('--rx', `${((0.5 - y) * tilt).toFixed(2)}deg`);
+          set('--ry', `${((x - 0.5) * tilt).toFixed(2)}deg`);
+        }
+      });
+      el.addEventListener('pointerleave', () => {
+        el.classList.remove('tracking');
+        ['--gx', '--gy', '--rim', '--rx', '--ry'].forEach(k => el.style.removeProperty(k));
+      });
+    });
+  }
+
   // ── Init ──────────────────────────────────────────────────────────────────────
   renderStep1();
+  document.getElementById('homeLogo').innerHTML = buildLogoSvg(482, 120, LOGO_VARIANTS[1], 'home-logo');
+  glassify();
 </script>
 
-<!-- PDF libraries — loaded at end of body so they don't block page render -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<!-- PDF library — loaded at end of body so it doesn't block page render -->
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 </body>
 </html>
