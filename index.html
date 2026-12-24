@@ -455,6 +455,7 @@
 
     /* ── Buttons ──────────────────────────────────────────────────────────── */
     .actions { display: flex; gap: 8px; }
+    .png-note { margin-top: 10px; font-size: 0.875rem; color: var(--text-2); }
 
     .btn, .bc-download-btn, .back-btn, .bc-back-edit-btn {
       display: inline-flex;
@@ -875,6 +876,7 @@
             <span class="btn-label">Download PDF</span>
           </button>
         </div>
+        <p class="png-note" id="pngNote" style="display:none"></p>
       </div>
     </div>
 
@@ -1024,7 +1026,7 @@
 
 </main>
 
-<footer>Kadence Brand Assets &mdash; Internal Use Only</footer>
+<footer>Internal Use Only</footer>
 
 <canvas id="canvas"></canvas>
 
@@ -1736,6 +1738,10 @@
     area.classList.toggle('on-dark', (bg || ink) === '#ffffff');
     area.style.backgroundColor = seeThrough ? '' : bg;
     renderFormatHint();
+    const { w, h } = pngSize();
+    const note = document.getElementById('pngNote');
+    note.style.display = selectedUsage === 'digital' ? '' : 'none';
+    note.textContent = `PNG downloads at ${w} × ${h} px, SVG stays sharp at any size.`;
   }
 
   // ── Bg swatches (shared) ──────────────────────────────────────────────────────
@@ -2251,6 +2257,16 @@
     document.getElementById('downloadPdf').style.display = isPrint ? '' : 'none';
   }
 
+  // PNGs get resized in decks and documents, so export them large: at least 4096px
+  // on the long side. Favicon-sized icons stay small, at three times their size.
+  function pngSize() {
+    const w0 = selectedAsset === 'logo' ? logoW : selectedAsset === 'icon' ? iconSize : squareSize;
+    const h0 = selectedAsset === 'logo' ? logoH : w0;
+    const long = Math.max(w0, h0);
+    const target = long <= 64 ? long * 3 : Math.max(long, Math.min(8192, Math.max(4096, long * 3)));
+    return { w: Math.max(1, Math.round(w0 * target / long)), h: Math.max(1, Math.round(h0 * target / long)) };
+  }
+
   // ── Downloads ─────────────────────────────────────────────────────────────────
   document.getElementById('downloadSvg').addEventListener('click', () => {
     try {
@@ -2290,21 +2306,18 @@
   document.getElementById('downloadPng').addEventListener('click', async () => {
     try {
       const svgData = getCurrentSvg(false);
-      const w = selectedAsset === 'logo' ? logoW : selectedAsset === 'icon' ? iconSize : squareSize;
-      const h = selectedAsset === 'logo' ? logoH : selectedAsset === 'icon' ? iconSize : squareSize;
-      const SCALE = 3;
-      const canvas = await renderSvgToCanvas(svgData, w * SCALE, h * SCALE);
+      const { w, h } = pngSize();
+      const canvas = await renderSvgToCanvas(svgData, w, h);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('the image is too large for this browser');
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = canvas.toDataURL('image/png');
+      a.href = url;
       a.style.display = 'none';
-      a.download = selectedAsset === 'logo'
-        ? `kadence-logo-${w * SCALE}x${h * SCALE}.png`
-        : selectedAsset === 'icon'
-        ? `kadence-icon-${w * SCALE}x${h * SCALE}.png`
-        : `kadence-square-${w * SCALE}x${h * SCALE}.png`;
+      a.download = `kadence-${selectedAsset}-${w}x${h}.png`;
       document.body.appendChild(a);
       a.click();
-      setTimeout(() => document.body.removeChild(a), 200);
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
     } catch (e) {
       console.error('PNG export error:', e);
       alert('PNG export failed: ' + e.message);
@@ -2453,7 +2466,17 @@
   document.getElementById('copyExtUrl').addEventListener('click', async e => {
     const chip = e.currentTarget, url = 'chrome://extensions';
     try {
-      await navigator.clipboard.writeText(url);
+      // Embedded pages can be refused the clipboard API, so fall back to a selection copy.
+      await navigator.clipboard.writeText(url).catch(err => {
+        const field = document.createElement('textarea');
+        field.value = url;
+        document.body.append(field);
+        field.select();
+        const copied = document.execCommand('copy');
+        field.remove();
+        if (!copied) throw err;
+      });
+      chip.focus();
       chip.textContent = 'Copied';
     } catch {
       chip.textContent = 'Couldn’t copy, type it instead';
